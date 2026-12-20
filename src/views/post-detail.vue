@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { VCollapsible } from 'vork-ui'
+import ApiStatus from '@/components/api-status.vue'
 import BlogProse from '../components/blog-prose.vue'
+import PostBadges from '@/components/post-badges.vue'
 import ReadingShell from '../components/reading-shell.vue'
 import { siteConfig } from '../config'
+import { applyPageMeta } from '@/composables/use-page-meta'
 import { renderPost } from '../utils/posts'
 import { scrollToId } from '../utils/scroll-pane'
 import { usePostStore } from '@/stores/post-store'
@@ -13,30 +16,63 @@ import NotFound from './not-found.vue'
 const route = useRoute()
 const postStore = usePostStore()
 const tocOpen = ref(false)
-const post = computed(() => postStore.posts.find((p) => p.slug === route.params.slug))
-const rendered = computed(() => (post.value ? renderPost(post.value.body) : null))
+const post = computed(() => postStore.currentPost)
+const rendered = computed(() => (post.value?.body ? renderPost(post.value.body) : null))
 
-const currentIndex = computed(() => postStore.posts.findIndex((p) => p.slug === route.params.slug))
-const previousPost = computed(() =>
-  currentIndex.value > 0 ? postStore.posts[currentIndex.value - 1] : null,
-)
-const nextPost = computed(() =>
-  currentIndex.value >= 0 && currentIndex.value < postStore.posts.length - 1
-    ? postStore.posts[currentIndex.value + 1]
-    : null,
+watch(
+  () => String(route.params.slug ?? ''),
+  (slug) => {
+    if (!slug) return
+    void postStore.loadPost(slug)
+  },
+  { immediate: true },
 )
 
-watchEffect(() => {
-  document.title = `${post.value?.title || '文章不存在'} · ${siteConfig.title}`
-})
+watch(
+  [post, () => postStore.detailMissing, () => postStore.detailLoading],
+  () => {
+    if (postStore.detailLoading) return
+    if (post.value) {
+      applyPageMeta({
+        title: post.value.title,
+        description: post.value.summary,
+        type: 'article',
+        path: `/posts/${post.value.slug}`,
+      })
+      return
+    }
+    if (postStore.detailMissing) {
+      applyPageMeta({
+        title: '文章不存在',
+        description: '没有找到这篇公开文章。',
+        path: route.path,
+        robots: 'noindex,follow',
+      })
+    }
+  },
+  { immediate: true },
+)
 
 function scrollToHeading(id: string) {
   scrollToId(id, 'smooth')
   tocOpen.value = false
 }
+
+function sourceHost(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
 </script>
 
 <template>
+  <api-status
+    :loading="postStore.detailLoading"
+    :error="postStore.detailError"
+    @retry="postStore.loadPost(String(route.params.slug ?? ''))"
+  />
   <template v-if="post && rendered">
     <div class="breadcrumb">
       <router-link to="/posts">文章</router-link>
@@ -67,7 +103,14 @@ function scrollToHeading(id: string) {
 
       <article>
         <header class="article-header">
-          <span class="cat-pill">{{ post.category }}</span>
+          <div class="article-badges">
+            <post-badges
+              :category="post.category"
+              :content-type="post.contentType"
+              :featured="post.featured"
+              :source="post.source"
+            />
+          </div>
           <h1>{{ post.title }}</h1>
           <p class="article-deck">{{ post.summary }}</p>
           <div class="article-byline">
@@ -79,7 +122,14 @@ function scrollToHeading(id: string) {
             <span>{{ Math.max(1, Math.ceil(post.body.length / 400)) }} 分钟阅读</span>
           </div>
           <div v-if="post.tags.length" class="tag-row article-header-tags">
-            <span v-for="tag in post.tags" :key="tag" class="tech-tag">{{ tag }}</span>
+            <router-link
+              v-for="tag in post.tags"
+              :key="tag"
+              class="tech-tag"
+              :to="{ path: '/posts', query: { tag } }"
+            >
+              {{ tag }}
+            </router-link>
           </div>
         </header>
 
@@ -102,6 +152,16 @@ function scrollToHeading(id: string) {
 
         <blog-prose :segments="rendered.segments" />
 
+        <section v-if="post.sourceUrls.length" class="source-refs" aria-label="参考来源">
+          <h2>参考来源</h2>
+          <ul>
+            <li v-for="url in post.sourceUrls" :key="url">
+              <a :href="url" target="_blank" rel="noreferrer">{{ sourceHost(url) }}</a>
+              <span>{{ url }}</span>
+            </li>
+          </ul>
+        </section>
+
         <div class="author-bridge">
           <div class="author-bridge-info">
             <img :src="siteConfig.mark" alt="" width="40" height="40" />
@@ -121,18 +181,12 @@ function scrollToHeading(id: string) {
         <div class="article-ending">
           <p>写下来，是为了下一次更从容。</p>
           <div class="article-ending-links">
-            <router-link v-if="previousPost" :to="`/posts/${previousPost.slug}`">
-              ← 上一篇：{{ previousPost.title }}
-            </router-link>
             <router-link to="/posts">返回文章列表</router-link>
-            <router-link v-if="nextPost" :to="`/posts/${nextPost.slug}`">
-              下一篇：{{ nextPost.title }} →
-            </router-link>
           </div>
         </div>
       </article>
     </reading-shell>
   </template>
-  <p v-else-if="!postStore.ready" class="empty-state">文章还没载入。</p>
-  <not-found v-else />
+  <p v-else-if="postStore.detailLoading" class="empty-state">文章还没载入。</p>
+  <not-found v-else-if="postStore.detailMissing" />
 </template>

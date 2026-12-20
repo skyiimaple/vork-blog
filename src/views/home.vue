@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { VButton, VIcon } from 'vork-ui'
+import ApiStatus from '@/components/api-status.vue'
 import EngineerRail from '@/components/engineer-rail.vue'
+import PostBadges from '@/components/post-badges.vue'
 import { topics } from '@/data/topics'
 import { works } from '@/data/works'
+import { applyPageMeta } from '@/composables/use-page-meta'
+import { siteConfig } from '@/config'
 import { usePostStore } from '@/stores/post-store'
 
 const postStore = usePostStore()
 const selectedCategory = ref('全部')
 
-const categories = computed(() => ['全部', ...new Set(postStore.posts.map((p) => p.category))])
-
-const filteredPosts = computed(() =>
-  postStore.posts
-    .filter((p) => selectedCategory.value === '全部' || p.category === selectedCategory.value)
-    .slice(0, 6),
-)
+const categories = computed(() => ['全部', ...postStore.categoryNames])
 
 const featuredGuides = computed(() => {
   const order = ['agent-engineering', 'vork', 'agent']
@@ -24,14 +22,29 @@ const featuredGuides = computed(() => {
     .filter((t): t is NonNullable<typeof t> => Boolean(t))
 })
 
-function readMinutes(body: string) {
-  return Math.max(1, Math.ceil(body.length / 400))
+async function reload() {
+  await Promise.all([postStore.loadCategories(), postStore.loadHome(selectedCategory.value)])
 }
+
+onMounted(() => {
+  applyPageMeta({
+    title: '首页',
+    description: siteConfig.description,
+    path: '/',
+  })
+  void reload()
+})
+
+watch(selectedCategory, () => {
+  void postStore.loadHome(selectedCategory.value)
+})
 </script>
 
 <template>
   <div class="desk-shell">
     <div class="main-stream">
+      <api-status :loading="postStore.homeLoading" :error="postStore.homeError" @retry="reload" />
+
       <!-- Editorial Pick Feature Card -->
       <router-link class="editorial-pick" to="/posts/agent-engineering-12-steps">
         <div class="pick-schematic">
@@ -69,14 +82,51 @@ function readMinutes(body: string) {
         </div>
       </router-link>
 
+      <section v-if="postStore.featuredPosts.length">
+        <div class="stream-head">
+          <div class="stream-title-wrap">
+            <h2>精选文章</h2>
+            <span class="stream-count">{{ postStore.featuredPosts.length }} 篇</span>
+          </div>
+          <router-link class="stream-link" to="/posts?featured=true">全部精选 →</router-link>
+        </div>
+        <div class="article-surface">
+          <router-link
+            v-for="post in postStore.featuredPosts"
+            :key="post.slug"
+            class="stream-row is-featured"
+            :to="`/posts/${post.slug}`"
+          >
+            <div class="stream-row-top">
+              <div class="stream-row-meta">
+                <post-badges
+                  :category="post.category"
+                  :content-type="post.contentType"
+                  :featured="post.featured"
+                  :source="post.source"
+                />
+                <time>{{ post.date.slice(0, 10) }}</time>
+              </div>
+              <span class="stream-row-cta">阅读 →</span>
+            </div>
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.summary }}</p>
+          </router-link>
+        </div>
+      </section>
+
       <!-- Live Articles Stream -->
       <section>
         <div class="stream-head">
           <div class="stream-title-wrap">
-            <h2>近期文章</h2>
-            <span v-if="postStore.ready" class="stream-count">{{ filteredPosts.length }} 篇</span>
+            <h2>近期深度文章</h2>
+            <span v-if="postStore.homeReady" class="stream-count"
+              >{{ postStore.deepDives.length }} 篇</span
+            >
           </div>
-          <router-link class="stream-link" to="/posts">全部文章 →</router-link>
+          <router-link class="stream-link" to="/posts?contentType=DEEP_DIVE"
+            >全部深度文章 →</router-link
+          >
         </div>
 
         <div
@@ -97,18 +147,23 @@ function readMinutes(body: string) {
         </div>
 
         <div class="article-surface">
-          <template v-if="filteredPosts.length">
+          <template v-if="postStore.deepDives.length">
             <router-link
-              v-for="post in filteredPosts"
+              v-for="post in postStore.deepDives"
               :key="post.slug"
               class="stream-row"
+              :class="{ 'is-featured': post.featured }"
               :to="`/posts/${post.slug}`"
             >
               <div class="stream-row-top">
                 <div class="stream-row-meta">
-                  <span class="cat-pill is-neutral">{{ post.category }}</span>
+                  <post-badges
+                    :category="post.category"
+                    :content-type="post.contentType"
+                    :featured="post.featured"
+                    :source="post.source"
+                  />
                   <time>{{ post.date.slice(0, 10) }}</time>
-                  <span>· {{ readMinutes(post.body) }} 分钟</span>
                 </div>
                 <span class="stream-row-cta">阅读 →</span>
               </div>
@@ -121,9 +176,91 @@ function readMinutes(body: string) {
               </div>
             </router-link>
           </template>
-          <div v-else-if="postStore.ready" class="empty-stream">
+          <div v-else-if="postStore.homeReady" class="empty-stream">
             <v-icon name="pen-line" :size="20" />
-            <p>发布后的文章会显示在这里。</p>
+            <p>发布后的深度文章会显示在这里。</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="stream-head">
+          <div class="stream-title-wrap">
+            <h2>AI 速递</h2>
+            <span v-if="postStore.homeReady" class="stream-count"
+              >{{ postStore.briefs.length }} 篇</span
+            >
+          </div>
+          <router-link class="stream-link" to="/posts?contentType=AI_BRIEF">每日速递 →</router-link>
+        </div>
+        <div class="article-surface brief-surface">
+          <template v-if="postStore.briefs.length">
+            <router-link
+              v-for="post in postStore.briefs"
+              :key="post.slug"
+              class="stream-row is-brief"
+              :to="`/posts/${post.slug}`"
+            >
+              <div class="stream-row-top">
+                <div class="stream-row-meta">
+                  <post-badges
+                    :category="post.category"
+                    :content-type="post.contentType"
+                    :featured="post.featured"
+                    :source="post.source"
+                  />
+                  <time>{{ post.date.slice(0, 10) }}</time>
+                </div>
+                <span class="stream-row-cta">阅读 →</span>
+              </div>
+              <h3>{{ post.title }}</h3>
+              <p>{{ post.summary }}</p>
+            </router-link>
+          </template>
+          <div v-else-if="postStore.homeReady" class="empty-stream">
+            <p>每日 AI 速递会显示在这里，不会淹没深度文章。</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="stream-head">
+          <div class="stream-title-wrap">
+            <h2>每周汇总</h2>
+            <span v-if="postStore.homeReady" class="stream-count"
+              >{{ postStore.digests.length }} 篇</span
+            >
+          </div>
+          <router-link class="stream-link" to="/posts?contentType=WEEKLY_DIGEST"
+            >全部周报 →</router-link
+          >
+        </div>
+        <div class="article-surface">
+          <template v-if="postStore.digests.length">
+            <router-link
+              v-for="post in postStore.digests"
+              :key="post.slug"
+              class="stream-row is-digest"
+              :to="`/posts/${post.slug}`"
+            >
+              <div class="stream-row-top">
+                <div class="stream-row-meta">
+                  <post-badges
+                    :category="post.category"
+                    :content-type="post.contentType"
+                    :featured="post.featured"
+                    :source="post.source"
+                  />
+                  <time>{{ post.date.slice(0, 10) }}</time>
+                </div>
+                <span class="stream-row-cta">阅读 →</span>
+              </div>
+              <h3>{{ post.title }}</h3>
+              <p>{{ post.summary }}</p>
+            </router-link>
+          </template>
+          <div v-else-if="postStore.homeReady" class="empty-stream">
+            <p>每周汇总发布后会显示在这里。</p>
           </div>
         </div>
       </section>

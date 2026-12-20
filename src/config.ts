@@ -1,5 +1,7 @@
 export const siteConfig = {
   title: "Maple's Blog",
+  url: 'https://vorkweb.cn',
+  description: "Maple's Blog — 全栈前端与 AI Agent 工程记录、代表作品与系统学习专题。",
   subtitle: '全栈前端与 AI Agent 工程记录',
   author: 'Maple',
   role: '全栈前端 · AI Agent 工程',

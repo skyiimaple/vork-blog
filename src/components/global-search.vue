@@ -8,6 +8,7 @@ export type { SearchEntry }
 
 const props = defineProps<{ entries: SearchEntry[] }>()
 const open = defineModel<boolean>('open', { required: true })
+const emit = defineEmits<{ query: [value: string] }>()
 const router = useRouter()
 
 const query = ref('')
@@ -81,6 +82,10 @@ watch(open, async (value) => {
 
 watch([query, selectedGroup], () => {
   active.value = -1
+})
+
+watch(query, (value) => {
+  emit('query', value)
 })
 
 function move(direction: number) {

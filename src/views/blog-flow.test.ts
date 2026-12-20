@@ -1,16 +1,27 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createPinia } from 'pinia'
-import { usePostStore } from '../stores/post-store'
 import Posts from './posts.vue'
 import PostDetail from './post-detail.vue'
 import Home from './home.vue'
 import Works from './works.vue'
 import type { BlogPost } from '../utils/posts'
+import type * as PostsApi from '@/api/posts'
+import { PostNotFoundError } from '@/api/client'
+
+const fetchPosts = vi.hoisted(() => vi.fn())
+const fetchPost = vi.hoisted(() => vi.fn())
+const fetchCategories = vi.hoisted(() => vi.fn())
+
+vi.mock('@/api/posts', async () => {
+  const actual = (await vi.importActual('@/api/posts')) as typeof PostsApi
+  return { ...actual, fetchPosts, fetchPost, fetchCategories }
+})
 
 const posts: BlogPost[] = [
   {
+    id: 1,
     slug: 'jev-test',
     title: 'Jev 介绍与使用',
     date: '2026-10-08 00:00:00',
@@ -19,16 +30,13 @@ const posts: BlogPost[] = [
     summary: '调用与结构化结果',
     body: '## 基础使用\n\n使用测试数据验证文章阅读。',
     author: 'Maple',
+    status: 'PUBLISHED',
+    source: 'MANUAL',
+    sourceUrls: [],
+    contentType: 'DEEP_DIVE',
+    featured: false,
   },
 ]
-
-function createTestPinia() {
-  const pinia = createPinia()
-  const store = usePostStore(pinia)
-  store.posts = posts
-  store.ready = true
-  return pinia
-}
 
 const stub = { template: '<div />' }
 
@@ -51,16 +59,52 @@ function createTestRouter() {
   })
 }
 
+function pageOf(list: BlogPost[], total = list.length) {
+  return { list, pageIndex: 1, pageSize: 12, total }
+}
+
 let wrapper: ReturnType<typeof mount> | undefined
+
+beforeEach(() => {
+  fetchCategories.mockResolvedValue([
+    {
+      id: 1,
+      name: '开发记录',
+      slug: 'dev-notes',
+      description: null,
+      sortOrder: 1,
+      enabled: true,
+      createdAt: '',
+      updatedAt: '',
+    },
+  ])
+  fetchPosts.mockImplementation(async (query: { q?: string; category?: string } = {}) => {
+    if (query.q && !posts[0]!.title.includes(query.q) && !posts[0]!.summary.includes(query.q)) {
+      return pageOf([])
+    }
+    if (query.category && query.category !== posts[0]!.category) return pageOf([])
+    return pageOf(posts)
+  })
+  fetchPost.mockImplementation(async (slug: string) => {
+    const post = posts.find((item) => item.slug === slug)
+    if (!post) throw new PostNotFoundError()
+    return post
+  })
+})
+
 afterEach(() => {
   wrapper?.unmount()
+  fetchPosts.mockReset()
+  fetchPost.mockReset()
+  fetchCategories.mockReset()
 })
 
 it('renders Direction B homepage with featured essay, live posts, works, and dossier rail', async () => {
   const router = createTestRouter()
   await router.push('/')
   await router.isReady()
-  wrapper = mount(Home, { global: { plugins: [createTestPinia(), router] } })
+  wrapper = mount(Home, { global: { plugins: [createPinia(), router] } })
+  await flushPromises()
 
   expect(wrapper.get('.editorial-pick').attributes('href')).toBe(
     '/posts/agent-engineering-12-steps',
@@ -74,7 +118,7 @@ it('renders works showcase and filters by category', async () => {
   const router = createTestRouter()
   await router.push('/works')
   await router.isReady()
-  wrapper = mount(Works, { global: { plugins: [createTestPinia(), router] } })
+  wrapper = mount(Works, { global: { plugins: [createPinia(), router] } })
 
   expect(wrapper.findAll('.work-deep-card')).toHaveLength(4)
   const libBtn = wrapper.findAll('.filter-tabs button').find((b) => b.text() === '组件库')
@@ -86,23 +130,32 @@ it('renders works showcase and filters by category', async () => {
 
 it('searches articles and opens detail with a table of contents', async () => {
   const router = createTestRouter()
-  await router.push('/posts')
+  await router.push('/posts?q=找不到这篇文章')
   await router.isReady()
-  const pinia = createTestPinia()
+  const pinia = createPinia()
   wrapper = mount(Posts, { global: { plugins: [pinia, router] } })
-  await wrapper.get('input').setValue('找不到这篇文章')
+  await flushPromises()
   expect(wrapper.text()).toContain('没有找到这篇记录')
-  await wrapper.get('input').setValue('Jev 介绍与使用')
-  expect(wrapper.findAll('.article-row')).toHaveLength(1)
   wrapper.unmount()
-  await router.push(`/posts/${posts[0].slug}`)
+
+  await router.push('/posts?q=Jev 介绍与使用')
+  wrapper = mount(Posts, { global: { plugins: [pinia, router] } })
+  await flushPromises()
+  expect(wrapper.findAll('.article-row').length).toBeGreaterThan(0)
+  expect(wrapper.text()).toContain('Jev 介绍与使用')
+  wrapper.unmount()
+
+  await router.push(`/posts/${posts[0]!.slug}`)
   wrapper = mount(PostDetail, { global: { plugins: [pinia, router] } })
   await flushPromises()
-  expect(wrapper.get('h1').text()).toBe(posts[0].title)
+  expect(wrapper.get('h1').text()).toBe(posts[0]!.title)
   expect(
     wrapper.findAll('.article-toc a').length + wrapper.findAll('.mobile-toc a').length,
   ).toBeGreaterThan(0)
+  wrapper.unmount()
+
   await router.push('/posts/missing')
+  wrapper = mount(PostDetail, { global: { plugins: [pinia, router] } })
   await flushPromises()
   expect(wrapper.text()).toContain('这条小路，还没有记录')
 })
@@ -111,11 +164,13 @@ it('filters by category from the article listing', async () => {
   const router = createTestRouter()
   await router.push('/posts')
   await router.isReady()
-  wrapper = mount(Posts, { global: { plugins: [createTestPinia(), router] } })
+  wrapper = mount(Posts, { global: { plugins: [createPinia(), router] } })
+  await flushPromises()
   const categoryButtons = wrapper.findAll('.filter-tabs button')
   const target = categoryButtons.find((button) => button.text() === '开发记录')
   expect(target).toBeTruthy()
   await target!.trigger('click')
-  expect(wrapper.findAll('.article-row').length).toBeGreaterThan(0)
+  await flushPromises()
+  expect(fetchPosts).toHaveBeenCalledWith(expect.objectContaining({ category: '开发记录' }))
   expect(wrapper.text()).toContain('Jev 介绍与使用')
 })

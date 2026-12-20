@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue'
+import { computed, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { VIcon } from 'vork-ui'
-import { siteConfig } from '../config'
+import { applyPageMeta } from '@/composables/use-page-meta'
 import { learningIcons } from '../data/learning-icons'
 import { topicWithPosts } from '../data/topics'
 import { usePostStore } from '@/stores/post-store'
@@ -10,10 +10,23 @@ import NotFound from './not-found.vue'
 
 const route = useRoute()
 const postStore = usePostStore()
-const topic = computed(() => topicWithPosts(String(route.params.slug), postStore.posts))
+const topic = computed(() => topicWithPosts(String(route.params.slug), postStore.topicPosts))
+
+watch(
+  () => String(route.params.slug),
+  (slug) => {
+    if (slug === 'tools') void postStore.loadTopicPosts()
+  },
+  { immediate: true },
+)
 
 watchEffect(() => {
-  document.title = `${topic.value?.title || '专题不存在'} · ${siteConfig.title}`
+  applyPageMeta({
+    title: topic.value?.title || '专题不存在',
+    description: topic.value?.description || '没有找到这个专题。',
+    path: route.path,
+    robots: topic.value ? 'index,follow' : 'noindex,follow',
+  })
 })
 </script>
 

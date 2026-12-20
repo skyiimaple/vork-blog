@@ -45,7 +45,7 @@ export function buildSearchEntries(posts: BlogPost[]): SearchEntry[] {
       description: post.summary,
       group: '文章' as const,
       href: `/posts/${post.slug}`,
-      content: `${post.body} ${post.category} ${post.tags.join(' ')}`,
+      content: `${post.summary} ${post.category} ${post.tags.join(' ')} ${post.contentType}`,
     })),
     ...works.map((work) => ({
       id: `work-${work.id}`,

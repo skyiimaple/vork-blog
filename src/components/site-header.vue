@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { watchDebounced } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { VButton, VIcon, VIconButton, VThemeToggle } from 'vork-ui'
 import GlobalSearch from './global-search.vue'
@@ -12,9 +13,10 @@ const route = useRoute()
 const router = useRouter()
 const mobileOpen = ref(false)
 const searchOpen = ref(false)
+const searchQuery = ref('')
 const desktopNav = ref<HTMLElement | null>(null)
 const postStore = usePostStore()
-const searchEntries = computed(() => buildSearchEntries(postStore.posts))
+const searchEntries = computed(() => buildSearchEntries(postStore.searchHits))
 
 const nav = [
   { path: '/', label: '首页' },
@@ -42,9 +44,19 @@ watch(
   },
 )
 
+watchDebounced(
+  searchQuery,
+  (value) => {
+    if (!searchOpen.value) return
+    void postStore.searchPublished(value)
+  },
+  { debounce: 250 },
+)
+
 function openSearch() {
   mobileOpen.value = false
   searchOpen.value = true
+  void postStore.searchPublished(searchQuery.value)
 }
 
 function handleKeyboard(event: KeyboardEvent) {
@@ -159,5 +171,5 @@ function go(path: string) {
       <a href="#" @click.prevent="go('/archives')">文章归档</a>
     </nav>
   </header>
-  <global-search v-model:open="searchOpen" :entries="searchEntries" />
+  <global-search v-model:open="searchOpen" :entries="searchEntries" @query="searchQuery = $event" />
 </template>
