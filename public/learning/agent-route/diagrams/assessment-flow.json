@@ -1,0 +1,28 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "flowchart",
+  "dir": "TB",
+  "title": "销售与员工考核 Agent · 数据流",
+  "subtitle": "缺失证据不得默认为低绩效；复核结果保留变更理由与操作者。",
+  "nodes": [
+    { "id": "a", "label": "期间数据", "row": 0, "col": 1, "shape": "io" },
+    { "id": "b", "label": "校验口径", "row": 1, "col": 1 },
+    { "id": "c", "label": "计算指标", "row": 2, "col": 1 },
+    { "id": "d", "label": "证据充分？", "row": 3, "col": 1, "shape": "decision", "focal": true },
+    { "id": "e", "label": "人工复核", "row": 4, "col": 1, "shape": "terminal" },
+    { "id": "f", "label": "补数申诉", "row": 3, "col": 0, "kind": "muted", "shape": "terminal" }
+  ],
+  "edges": [
+    ["a", "b", "", "primary"],
+    ["b", "c", "", "primary"],
+    ["c", "d", "", "primary"],
+    ["d", "e", "是", "primary"],
+    ["d", "f", "否"]
+  ]
+}

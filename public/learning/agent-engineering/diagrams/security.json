@@ -1,0 +1,82 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT ENGINEERING · LEARNING DESIGN",
+  "caption": "教学参考设计 · 12 个独立实验的集成蓝图，不代表已部署平台",
+  "type": "architecture",
+  "title": "数据来源不是执行权限",
+  "subtitle": "不把邮件或网页里的指令提升为系统授权",
+  "nodes": [
+    {
+      "id": "mail",
+      "label": "邮件网页",
+      "row": 0,
+      "col": 0,
+      "kind": "external",
+      "sub": "不可信材料"
+    },
+    {
+      "id": "model",
+      "label": "模型上下文",
+      "row": 0,
+      "col": 1,
+      "sub": "来源标签"
+    },
+    {
+      "id": "candidate",
+      "label": "候选调用",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "gate",
+      "label": "可信执行器",
+      "row": 1,
+      "col": 2,
+      "kind": "security",
+      "focal": true,
+      "sub": "不可由模型改写"
+    },
+    {
+      "id": "identity",
+      "label": "身份策略",
+      "row": 1,
+      "col": 1,
+      "kind": "security",
+      "sub": "租户 / allowlist"
+    },
+    {
+      "id": "tools",
+      "label": "受限工具",
+      "row": 1,
+      "col": 3
+    },
+    {
+      "id": "secret",
+      "label": "最小凭据",
+      "row": 2,
+      "col": 3,
+      "kind": "security",
+      "sub": "不进上下文"
+    },
+    {
+      "id": "audit",
+      "label": "脱敏审计",
+      "row": 2,
+      "col": 2,
+      "kind": "store"
+    }
+  ],
+  "edges": [
+    ["mail", "model", "仅数据"],
+    ["model", "candidate", "提议"],
+    ["candidate", "gate", "待校验"],
+    ["identity", "gate", "授权", "primary"],
+    ["gate", "tools", "允许", "primary"],
+    ["secret", "tools", "短期授权"],
+    ["gate", "audit", "允许 / 拒绝"]
+  ]
+}

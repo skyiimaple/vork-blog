@@ -1,0 +1,75 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "architecture",
+  "title": "销售与员工考核 Agent · 架构",
+  "subtitle": "汇总可核查的经营证据，提供辅助建议而非自动决定人事奖惩。",
+  "nodes": [
+    {
+      "id": "n0",
+      "label": "管理入口",
+      "sub": "角色鉴权",
+      "row": 0,
+      "col": 0,
+      "focal": false,
+      "kind": "input"
+    },
+    {
+      "id": "n1",
+      "label": "指标服务",
+      "sub": "确定性计算",
+      "row": 0,
+      "col": 1,
+      "focal": true,
+      "kind": "backend"
+    },
+    {
+      "id": "n2",
+      "label": "复核工作流",
+      "sub": "申诉与审批",
+      "row": 0,
+      "col": 2,
+      "focal": false,
+      "kind": "backend"
+    },
+    {
+      "id": "n3",
+      "label": "销售数据",
+      "sub": "脱敏记录",
+      "row": 1,
+      "col": 0,
+      "focal": false,
+      "kind": "store"
+    },
+    {
+      "id": "n4",
+      "label": "报告模型",
+      "sub": "解释非裁决",
+      "row": 1,
+      "col": 1,
+      "focal": false,
+      "kind": "external"
+    },
+    {
+      "id": "n5",
+      "label": "审计库",
+      "sub": "口径/证据",
+      "row": 1,
+      "col": 2,
+      "focal": false,
+      "kind": "store"
+    }
+  ],
+  "edges": [
+    ["n0", "n1", "请求", "primary"],
+    ["n1", "n2", "协作", "primary"],
+    ["n1", "n3", "读写"],
+    ["n2", "n5", "读写"],
+    ["n2", "n4", "解释"]
+  ]
+}

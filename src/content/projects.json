@@ -1,0 +1,233 @@
+[
+  {
+    "name": "Laya",
+    "description": "面向结构化决策的开源模型",
+    "url": "https://github.com/NandhaKishorM/laya",
+    "category": "AI 与 Agent",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "Univer",
+    "description": "可扩展的开源 Office SDK",
+    "url": "https://github.com/dream-num/univer",
+    "category": "开发工具",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "OpenStock",
+    "description": "开源免费的股票看板",
+    "url": "https://github.com/Open-Dev-Society/OpenStock",
+    "category": "应用与效率",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "DBX",
+    "description": "支持多种数据库的轻量开源客户端",
+    "url": "https://github.com/t8y2/dbx",
+    "category": "开发工具",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "Tinycast",
+    "description": "原生 macOS 启动器",
+    "url": "https://github.com/abue-ammar/tinycast",
+    "category": "应用与效率",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "OpenMAIC",
+    "description": "多智能体交互式课堂",
+    "url": "https://github.com/THU-MAIC/OpenMAIC",
+    "category": "AI 与 Agent",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "VoiceStudio",
+    "description": "本地AI语音工作台",
+    "url": "https://github.com/debpalash/VoiceStudio",
+    "category": "AI 与 Agent",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "munder-difflin",
+    "description": "一间 Agent 组成的办公室",
+    "url": "https://github.com/chaitanyagiri/munder-difflin",
+    "category": "AI 与 Agent",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "awesome-gpt-image-2",
+    "description": "GPT-Image-2 提示词案例、模板和 Agent Skill",
+    "url": "https://github.com/freestylefly/awesome-gpt-image-2",
+    "category": "设计与创作",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "img2threejs",
+    "description": "基于参考图生成 Three.js 3D 模型",
+    "url": "https://github.com/img2threejs/img2threejs",
+    "category": "设计与创作",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "awesome-design-md",
+    "description": "DESIGN.md 设计系统资源合集",
+    "url": "https://github.com/VoltAgent/awesome-design-md",
+    "category": "设计与创作",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "OpenMontage",
+    "description": "Agent 视频生产系统",
+    "url": "https://github.com/calesthio/OpenMontage",
+    "category": "设计与创作",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "Tolaria",
+    "description": "Markdown 知识库桌面应用",
+    "url": "https://github.com/refactoringhq/tolaria",
+    "category": "应用与效率",
+    "added": "2026-10-09"
+  },
+  {
+    "name": "dlt",
+    "description": "电商数据中台：增量采集、schema 演化与数据加载，学习多来源数据接入。",
+    "url": "https://github.com/dlt-hub/dlt",
+    "category": "数据与基础设施",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Dagster",
+    "description": "电商数据中台与训练数据链：资产依赖、分区、质量检查和失败重跑。",
+    "url": "https://github.com/dagster-io/dagster",
+    "category": "数据与基础设施",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "pgvector",
+    "description": "RAG 与素材检索：在 PostgreSQL 中结合向量搜索、SQL 过滤和业务数据。",
+    "url": "https://github.com/pgvector/pgvector",
+    "category": "数据与基础设施",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Haystack",
+    "description": "知识客服 RAG：组件化组织检索、重排与生成，学习完整问答流水线。",
+    "url": "https://github.com/deepset-ai/haystack",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "GraphRAG",
+    "description": "跨文档知识分析：实体关系、图索引与社区摘要，适合对照普通 RAG 评测。",
+    "url": "https://github.com/microsoft/graphrag",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "LiveKit Agents",
+    "description": "RTC 语音客服：实时音视频会话、语音 Agent 生命周期与用户打断处理。",
+    "url": "https://github.com/livekit/agents",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Pipecat",
+    "description": "RTC 语音客服：流式语音与多模态 pipeline，学习轮次、中断和模型服务组合。",
+    "url": "https://github.com/pipecat-ai/pipecat",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "LangGraph",
+    "description": "审批工作流与 Harness：有状态图、检查点、人工介入和失败恢复；业务幂等仍需自行设计。",
+    "url": "https://github.com/langchain-ai/langgraph",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Deep Agents",
+    "description": "运营 Agent 与长任务：规划、文件上下文和子任务协作，学习受限能力与产物验收。",
+    "url": "https://github.com/langchain-ai/deepagents",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "browser-use",
+    "description": "运营 Agent：受控浏览器采集与页面操作，账号隔离、站点条款和发布审批需单独处理。",
+    "url": "https://github.com/browser-use/browser-use",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Temporal",
+    "description": "长任务与 Agent 集群：持久工作流、任务重试与版本治理，外部副作用仍需幂等。",
+    "url": "https://github.com/temporalio/temporal",
+    "category": "数据与基础设施",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Immich",
+    "description": "素材中心参考：照片、视频、缩略图与元数据处理；AGPL-3.0，并非完整企业 DAM。",
+    "url": "https://github.com/immich-app/immich",
+    "category": "应用与效率",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Medusa",
+    "description": "商品交易系统：商品、库存与订单模块参考；核心 MIT，企业材料另有许可。",
+    "url": "https://github.com/medusajs/medusa",
+    "category": "应用与效率",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Label Studio",
+    "description": "数据标注平台：任务模板、标注与导入导出，作为微调数据治理的起点。",
+    "url": "https://github.com/HumanSignal/label-studio",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "LlamaFactory",
+    "description": "模型微调实践：数据格式、训练配置与评估入口，基础模型和数据许可需另行核对。",
+    "url": "https://github.com/hiyouga/LlamaFactory",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "PEFT",
+    "description": "LoRA 学习与微调：参数高效适配、适配器权重管理及训练参数组织。",
+    "url": "https://github.com/huggingface/peft",
+    "category": "AI 与 Agent",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "MLflow",
+    "description": "训练与评测平台：实验参数、指标、产物和模型版本，建立可复现的实验记录。",
+    "url": "https://github.com/mlflow/mlflow",
+    "category": "开发工具",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "vLLM",
+    "description": "AI 推理基础设施：批处理、KV cache 与模型服务压测，按实际负载评估自托管。",
+    "url": "https://github.com/vllm-project/vllm",
+    "category": "数据与基础设施",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "Langfuse",
+    "description": "Agent 评测与观测：trace、提示词版本与成本分析；核心 MIT，企业目录另有条款。",
+    "url": "https://github.com/langfuse/langfuse",
+    "category": "开发工具",
+    "added": "2026-10-19"
+  },
+  {
+    "name": "OpenTelemetry Collector",
+    "description": "AI Infra 可观测性：收集、处理与导出遥测，关联跨服务任务链路；可视化后端另选。",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector",
+    "category": "数据与基础设施",
+    "added": "2026-10-19"
+  }
+]

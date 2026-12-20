@@ -1,0 +1,3123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AI Agent 原理与常识 · 面试 100 题</title>
+    <style>
+      :root {
+        --bg: #0f1419;
+        --bg2: #1a2332;
+        --bg3: #243044;
+        --border: #2d3a4f;
+        --text: #e7ecf3;
+        --muted: #9aa8bc;
+        --accent: #5b9fd4;
+        --accent2: #7c6cf0;
+        --low: #3d9a6a;
+        --mid: #c9a227;
+        --hard: #d45b5b;
+        --radius: 10px;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        font-family:
+          'SF Pro Text',
+          'PingFang SC',
+          'Hiragino Sans GB',
+          'Microsoft YaHei',
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        font-size: 16px;
+        min-height: 100dvh;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 1.25rem 1rem 3rem;
+      }
+      header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border);
+      }
+      h1 {
+        font-size: clamp(1.35rem, 4vw, 1.75rem);
+        font-weight: 700;
+        margin: 0 0 0.4rem;
+        letter-spacing: 0.02em;
+        background: linear-gradient(105deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1rem 0 0.25rem;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px);
+        padding: 0.65rem 0;
+      }
+      button {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--bg2);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      button:hover,
+      button:focus-visible {
+        background: var(--bg3);
+        border-color: var(--accent);
+        outline: none;
+      }
+      nav.toc {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.85rem 1rem;
+        margin: 1rem 0 1.5rem;
+        box-shadow: var(--shadow);
+      }
+      nav.toc h2 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 0 0 0.5rem;
+        font-weight: 600;
+      }
+      nav.toc ol {
+        margin: 0;
+        padding-left: 1.2rem;
+        font-size: 0.9rem;
+      }
+      nav.toc a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      nav.toc a:hover {
+        text-decoration: underline;
+      }
+      nav.toc li {
+        margin: 0.25rem 0;
+      }
+      .cat {
+        margin: 2rem 0 0.5rem;
+        padding-top: 0.5rem;
+      }
+      .cat h2 {
+        font-size: 1.15rem;
+        margin: 0 0 0.75rem;
+        padding: 0.55rem 0.75rem;
+        background: var(--bg2);
+        border-left: 3px solid var(--accent2);
+        border-radius: 0 var(--radius) var(--radius) 0;
+      }
+      .cat .count {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 0.85rem;
+      }
+      details.q {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin: 0.55rem 0;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      details.q[open] {
+        border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+      }
+      summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 0.85rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.4rem 0.65rem;
+        user-select: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::before {
+        content: '▸';
+        color: var(--accent);
+        font-size: 0.75rem;
+        transition: transform 0.15s;
+        flex-shrink: 0;
+      }
+      details[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        min-width: 2.2rem;
+      }
+      .qtext {
+        flex: 1 1 200px;
+        font-weight: 560;
+      }
+      .tag {
+        font-size: 0.72rem;
+        font-weight: 650;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        letter-spacing: 0.04em;
+      }
+      .d-low {
+        background: color-mix(in srgb, var(--low) 25%, transparent);
+        color: #7dcea0;
+      }
+      .d-mid {
+        background: color-mix(in srgb, var(--mid) 25%, transparent);
+        color: #e8d48b;
+      }
+      .d-hard {
+        background: color-mix(in srgb, var(--hard) 25%, transparent);
+        color: #f0a0a0;
+      }
+      .body {
+        padding: 0 1rem 1rem 1rem;
+        border-top: 1px solid var(--border);
+      }
+      .body h3 {
+        font-size: 0.8rem;
+        color: var(--accent);
+        margin: 0.85rem 0 0.35rem;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+      }
+      .body p.point {
+        margin: 0;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+      .body ul {
+        margin: 0.25rem 0 0;
+        padding-left: 1.25rem;
+        color: var(--text);
+      }
+      .body li {
+        margin: 0.3rem 0;
+        font-size: 0.94rem;
+      }
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+
+      .body .ans {
+        margin: 0.85rem 0 0;
+        padding: 0.65rem 0.85rem;
+        border-left: 3px solid color-mix(in srgb, var(--accent) 70%, var(--accent2));
+        background: color-mix(in srgb, var(--bg3) 55%, transparent);
+        border-radius: 0 8px 8px 0;
+      }
+      .body .ans h3 {
+        margin-top: 0;
+        color: color-mix(in srgb, var(--accent) 60%, #a8d4f0);
+      }
+      .body .ans p {
+        margin: 0.35rem 0 0;
+        font-size: 0.94rem;
+        color: var(--text);
+        line-height: 1.7;
+      }
+      .body .ans p:first-of-type {
+        margin-top: 0.25rem;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          font-size: 15px;
+        }
+        .wrap {
+          padding: 1rem 0.75rem 2.5rem;
+        }
+        summary {
+          padding: 0.75rem 0.85rem;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="../../../assets/site-theme.css" />
+    <link rel="stylesheet" href="../../../assets/guide-theme.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>AI Agent 原理与常识 · 面试 100 题</h1>
+        <p class="subtitle">理论 / 原理 / 常识向 · 与「应用 100 题」互补 · 2026-10-15 · maple</p>
+        <div class="toolbar">
+          <button type="button" id="btn-expand">全部展开</button>
+          <button type="button" id="btn-collapse">全部折叠</button>
+        </div>
+      </header>
+      <nav class="toc">
+        <h2>目录</h2>
+        <ol>
+          <li><a href="#cat-1">LLM 基础（Token、上下文、采样等）</a>（12）</li>
+          <li><a href="#cat-2">注意力 / Transformer 常识</a>（8）</li>
+          <li><a href="#cat-3">Embedding / 向量检索原理</a>（10）</li>
+          <li><a href="#cat-4">Prompt 工程原理</a>（8）</li>
+          <li><a href="#cat-5">Agent 循环与规划理论</a>（12）</li>
+          <li><a href="#cat-6">Tool Calling / MCP 协议常识</a>（10）</li>
+          <li><a href="#cat-7">记忆与 Context 管理原理</a>（8）</li>
+          <li><a href="#cat-8">RAG 原理与失败模式</a>（10）</li>
+          <li><a href="#cat-9">幻觉、对齐、安全常识</a>（10）</li>
+          <li><a href="#cat-10">评测指标与工程权衡常识</a>（12）</li>
+        </ol>
+      </nav>
+      <section class="cat" id="cat-1">
+        <h2>LLM 基础（Token、上下文、采样等） <span class="count">· 12 题</span></h2>
+        <details class="q" id="q-1">
+          <summary>
+            <span class="num">Q1</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是 Token？它和「字符 / 词」有什么区别？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">分词与计费单位</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Token 是模型处理文本的最小离散单元，由 tokenizer 按规则切分</li>
+              <li>不等于字符：英文常按子词（BPE/WordPiece），中文可能按字/子词混合</li>
+              <li>同一句话不同 tokenizer 的 token 数不同；计费、上下文上限都以 token 计</li>
+              <li>特殊 token（BOS/EOS/PAD、工具调用标记）也占窗口</li>
+              <li>面试可补：粗估英文 ~0.75 word/token，中文常接近 1–2 字/token（视模型而定）</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：分词与计费单位。Token 是模型处理文本的最小离散单元，由 tokenizer
+                按规则切分。同一句话不同 tokenizer 的 token 数不同；计费、上下文上限都以 token
+                计。进一步说，特殊 token（BOS/EOS/PAD、工具调用标记）也占窗口。同时，粗估英文 ~0.75
+                word/token，中文常接近 1–2 字/token（视模型而定）。
+              </p>
+              <p>
+                容易混淆的对比是：不等于字符：英文常按子词（BPE/WordPiece），中文可能按字/子词混合。回答时把「是什么」和「不是什么」一起说清。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-2">
+          <summary>
+            <span class="num">Q2</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是 Context Window（上下文窗口）？超出会怎样？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">上下文上限与截断</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>指模型一次前向能「看见」的最大 token 数（输入+输出常共享或分计，视产品定义）</li>
+              <li>超出通常截断、报错，或由应用层压缩/滑动窗口处理</li>
+              <li>窗口大 ≠ 能用满：注意力稀释、成本、延迟、长距依赖衰减都是现实约束</li>
+              <li>
+                区分「训练上下文」与「推理/产品宣传窗口」；外推（RoPE scaling 等）有质量折损风险
+              </li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：上下文上限与截断。指模型一次前向能「看见」的最大 token
+                数（输入+输出常共享或分计，视产品定义）。超出通常截断、报错，或由应用层压缩/滑动窗口处理。进一步说，窗口大
+                ≠
+                能用满：注意力稀释、成本、延迟、长距依赖衰减都是现实约束。同时，区分「训练上下文」与「推理/产品宣传窗口」；外推（RoPE
+                scaling 等）有质量折损风险。
+              </p>
+              <p>
+                别只背名词：要讲清「上下文上限与截断」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-3">
+          <summary>
+            <span class="num">Q3</span><span class="tag d-low">低</span
+            ><span class="qtext">Temperature、Top-p、Top-k 分别控制什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">采样参数直觉</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Temperature：对 logits 缩放，高→更均匀更随机，低→更尖锐更确定；0 近似贪心</li>
+              <li>Top-k：只从概率最高的 k 个 token 里采样</li>
+              <li>Top-p（nucleus）：累计概率达到 p 的最小集合里采样，集合大小动态变化</li>
+              <li>常见组合：低 T + 适度 top-p 做工具参数/JSON；稍高 T 做创意写作</li>
+              <li>三者不是「创意旋钮」的同义词，需与 stop、max tokens、频率惩罚一起看</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：采样参数直觉。Temperature：对 logits
+                缩放，高→更均匀更随机，低→更尖锐更确定；0 近似贪心。Top-k：只从概率最高的 k 个 token
+                里采样。进一步说，Top-p（nucleus）：累计概率达到 p
+                的最小集合里采样，集合大小动态变化。同时，常见组合：低 T + 适度 top-p
+                做工具参数/JSON；稍高 T 做创意写作。此外，三者不是「创意旋钮」的同义词，需与
+                stop、max tokens、频率惩罚一起看。
+              </p>
+              <p>
+                别只背名词：要讲清「采样参数直觉」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-4">
+          <summary>
+            <span class="num">Q4</span><span class="tag d-mid">中</span
+            ><span class="qtext">贪心解码、Beam Search、随机采样有何本质差异？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">解码策略</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>贪心：每步取最大概率 token，快但易局部最优、重复</li>
+              <li>Beam：保留多条候选路径，偏搜索最优序列，成本高，未必更「对」</li>
+              <li>随机采样（含 T/top-p）：引入多样性，Agent 里可帮助探索但损害可复现性</li>
+              <li>Agent/工具调用场景通常偏好低随机性 + 结构化约束，而非 beam</li>
+              <li>评测时固定 seed/参数，否则轨迹不可比</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：解码策略。贪心：每步取最大概率
+                token，快但易局部最优、重复。Beam：保留多条候选路径，偏搜索最优序列，成本高，未必更「对」。进一步说，随机采样（含
+                T/top-p）：引入多样性，Agent
+                里可帮助探索但损害可复现性。同时，Agent/工具调用场景通常偏好低随机性 +
+                结构化约束，而非 beam。此外，评测时固定 seed/参数，否则轨迹不可比。
+              </p>
+              <p>
+                别只背名词：要讲清「解码策略」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-5">
+          <summary>
+            <span class="num">Q5</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是 Logits？和概率、log-prob 的关系？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">输出分布基础</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Logits 是模型最后一层对词表各 token 的未归一化分数</li>
+              <li>经 Softmax（可带 temperature）变成概率分布</li>
+              <li>log-prob 是对数概率，常用于困惑度、序列打分、置信度启发式</li>
+              <li>工具选择/拒答有时看候选 log-prob，但不可当作校准后的真实置信度</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：输出分布基础。Logits 是模型最后一层对词表各 token 的未归一化分数。经
+                Softmax（可带 temperature）变成概率分布。进一步说，log-prob
+                是对数概率，常用于困惑度、序列打分、置信度启发式。同时，工具选择/拒答有时看候选
+                log-prob，但不可当作校准后的真实置信度。
+              </p>
+              <p>
+                别只背名词：要讲清「输出分布基础」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-6">
+          <summary>
+            <span class="num">Q6</span><span class="tag d-mid">中</span
+            ><span class="qtext">解释 Pretrain、SFT、RLHF/RLAIF 各自在训什么。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">训练阶段分工</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Pretrain：大规模无监督下一词预测，学语言与世界知识表征</li>
+              <li>SFT（监督微调）：用指令-回答对，把模型对齐到「听话完成任务」格式</li>
+              <li>RLHF：人类偏好奖励模型 + 强化学习（如 PPO），优化「更被喜欢」的行为</li>
+              <li>RLAIF：用 AI 反馈替代/辅助人类标注偏好</li>
+              <li>Agent 产品多数吃 API：你在调「已对齐」模型的行为，而非从零训练</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：训练阶段分工。Pretrain：大规模无监督下一词预测，学语言与世界知识表征。SFT（监督微调）：用指令-回答对，把模型对齐到「听话完成任务」格式。进一步说，RLHF：人类偏好奖励模型
+                + 强化学习（如 PPO），优化「更被喜欢」的行为。同时，RLAIF：用 AI
+                反馈替代/辅助人类标注偏好。此外，Agent 产品多数吃
+                API：你在调「已对齐」模型的行为，而非从零训练。
+              </p>
+              <p>
+                别只背名词：要讲清「训练阶段分工」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-7">
+          <summary>
+            <span class="num">Q7</span><span class="tag d-mid">中</span
+            ><span class="qtext">Fine-tuning、RAG、Agent 三者解决的问题边界是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">三条能力路线对比</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>微调：把风格、格式、领域用语、特定决策边界「写进权重」；更新知识成本高</li>
+              <li>RAG：把外部知识在推理时注入；适合易变文档、需引用溯源</li>
+              <li>Agent：让模型规划并调用工具/环境；适合多步、需动作与状态的任务</li>
+              <li>可组合：Agent 里用 RAG 工具；垂直场景可对路由/格式做轻量微调</li>
+              <li>选型看：知识是否变、是否需动作、是否需可审计引用、延迟与成本预算</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：三条能力路线对比。微调：把风格、格式、领域用语、特定决策边界「写进权重」；更新知识成本高。RAG：把外部知识在推理时注入；适合易变文档、需引用溯源。进一步说，Agent：让模型规划并调用工具/环境；适合多步、需动作与状态的任务。同时，可组合：Agent
+                里用 RAG
+                工具；垂直场景可对路由/格式做轻量微调。此外，选型看：知识是否变、是否需动作、是否需可审计引用、延迟与成本预算。
+              </p>
+              <p>
+                别只背名词：要讲清「三条能力路线对比」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-8">
+          <summary>
+            <span class="num">Q8</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是 System / User / Assistant / Tool 消息角色？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">对话协议角色</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>System：高优先级行为约束与人设（具体效力因模型而异）</li>
+              <li>User：用户输入；Assistant：模型回复（含思维或工具调用意图）</li>
+              <li>Tool/Function：工具执行结果回灌，角色名因 API 而异</li>
+              <li>多轮对话是消息序列，不是「一段纯文本」；角色切分影响指令权重</li>
+              <li>Agent 循环本质是不断追加 Assistant tool_call 与 Tool result</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：对话协议角色。System：高优先级行为约束与人设（具体效力因模型而异）。User：用户输入；Assistant：模型回复（含思维或工具调用意图）。进一步说，Tool/Function：工具执行结果回灌，角色名因
+                API
+                而异。同时，多轮对话是消息序列，不是「一段纯文本」；角色切分影响指令权重。此外，Agent
+                循环本质是不断追加 Assistant tool_call 与 Tool result。
+              </p>
+              <p>
+                别只背名词：要讲清「对话协议角色」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-9">
+          <summary>
+            <span class="num">Q9</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是 KV Cache？它如何影响首字延迟与吞吐？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">推理加速常识</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>自回归生成时，已算过的 Key/Value 可缓存，避免每步重算全部注意力</li>
+              <li>首 token（TTFT）常受整段 prompt 预填（prefill）成本主导</li>
+              <li>后续 token 用 cache，边际成本更低；长上下文预填仍贵</li>
+              <li>多用户共享前缀时可做 prefix cache；Agent 多轮 tool 回灌会不断改写可缓存前缀</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：推理加速常识。自回归生成时，已算过的 Key/Value
+                可缓存，避免每步重算全部注意力。首 token（TTFT）常受整段 prompt
+                预填（prefill）成本主导。进一步说，后续 token 用
+                cache，边际成本更低；长上下文预填仍贵。同时，多用户共享前缀时可做 prefix
+                cache；Agent 多轮 tool 回灌会不断改写可缓存前缀。
+              </p>
+              <p>
+                别只背名词：要讲清「推理加速常识」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-10">
+          <summary>
+            <span class="num">Q10</span><span class="tag d-mid">中</span
+            ><span class="qtext">解释「下一词预测」如何能涌现出推理与工具使用能力。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">能力涌现直觉</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>训练目标是预测下一 token，但数据含推理轨迹、代码、对话、工具格式</li>
+              <li>SFT/偏好优化进一步强化「按格式调用工具、分步作答」</li>
+              <li>涌现不等于保证正确：是统计模式匹配 + 对齐，不是符号逻辑机</li>
+              <li>因此需要外部工具、校验、检索与循环来补可靠性</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：能力涌现直觉。训练目标是预测下一
+                token，但数据含推理轨迹、代码、对话、工具格式。SFT/偏好优化进一步强化「按格式调用工具、分步作答」。进一步说，涌现不等于保证正确：是统计模式匹配
+                + 对齐，不是符号逻辑机。同时，因此需要外部工具、校验、检索与循环来补可靠性。
+              </p>
+              <p>
+                别只背名词：要讲清「能力涌现直觉」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-11">
+          <summary>
+            <span class="num">Q11</span><span class="tag d-hard">难</span
+            ><span class="qtext">什么是「损失诅咒 / 对齐税」类现象？对 Agent 选型有何启示？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">能力与对齐张力</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>过度对齐或过度安全可能降低某些能力（如拒答过多、创造力下降）</li>
+              <li>不同模型在遵从工具 schema、长程规划、拒答上的剖面不同</li>
+              <li>
+                应用侧启示：用评测集选模型，而不是只看榜单；必要时拆「规划模型」与「执行模型」
+              </li>
+              <li>安全策略应放运行时闸门，不能只靠模型「自觉」</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：能力与对齐张力。过度对齐或过度安全可能降低某些能力（如拒答过多、创造力下降）。不同模型在遵从工具
+                schema、长程规划、拒答上的剖面不同。进一步说，应用侧启示：用评测集选模型，而不是只看榜单；必要时拆「规划模型」与「执行模型」。同时，安全策略应放运行时闸门，不能只靠模型「自觉」。
+              </p>
+              <p>
+                别只背名词：要讲清「能力与对齐张力」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-12">
+          <summary>
+            <span class="num">Q12</span><span class="tag d-mid">中</span
+            ><span class="qtext">Max tokens / stop sequences / frequency penalty 各解决什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">生成控制旋钮</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Max tokens：硬上限，防无限生成与费用爆炸</li>
+              <li>Stop：遇到特定串提前停，用于截断格式或模拟对话边界</li>
+              <li>Frequency/presence penalty：抑制重复 n-gram，缓解啰嗦与循环</li>
+              <li>Agent 中更可靠的是 schema 约束与程序截断，惩罚只是辅助</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：生成控制旋钮。Max
+                tokens：硬上限，防无限生成与费用爆炸。Stop：遇到特定串提前停，用于截断格式或模拟对话边界。进一步说，Frequency/presence
+                penalty：抑制重复 n-gram，缓解啰嗦与循环。同时，Agent 中更可靠的是 schema
+                约束与程序截断，惩罚只是辅助。
+              </p>
+              <p>
+                别只背名词：要讲清「生成控制旋钮」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-2">
+        <h2>注意力 / Transformer 常识 <span class="count">· 8 题</span></h2>
+        <details class="q" id="q-13">
+          <summary>
+            <span class="num">Q13</span><span class="tag d-low">低</span
+            ><span class="qtext">用一句话解释 Self-Attention 在做什么。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">注意力直觉</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>让序列中每个位置根据内容相关性对其他位置加权聚合信息</li>
+              <li>Query/Key 算相关性，Value 被加权求和得到新表示</li>
+              <li>相对卷积/RNN：更易建模长距依赖，但朴素实现复杂度 O(n²)</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：注意力直觉。让序列中每个位置根据内容相关性对其他位置加权聚合信息。Query/Key
+                算相关性，Value
+                被加权求和得到新表示。进一步说，相对卷积/RNN：更易建模长距依赖，但朴素实现复杂度
+                O(n²)。
+              </p>
+              <p>
+                别只背名词：要讲清「注意力直觉」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「注意力直觉」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-14">
+          <summary>
+            <span class="num">Q14</span><span class="tag d-mid">中</span
+            ><span class="qtext">Multi-Head Attention 为什么要「多头」？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">多头机制</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>不同头可关注不同子空间模式（句法、指代、局部/全局等启发式解释）</li>
+              <li>提升表达力与稳定性，是工程上有效的归纳偏置</li>
+              <li>头数、维度与计算成本相关；推理时也可做头并行</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：多头机制。不同头可关注不同子空间模式（句法、指代、局部/全局等启发式解释）。提升表达力与稳定性，是工程上有效的归纳偏置。进一步说，头数、维度与计算成本相关；推理时也可做头并行。
+              </p>
+              <p>
+                别只背名词：要讲清「多头机制」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「多头机制」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-15">
+          <summary>
+            <span class="num">Q15</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是 Causal（因果/掩码）注意力？与双向编码有何不同？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">生成式约束</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Causal mask 使位置 i 只能看 ≤i 的 token，保证自回归可训练一致</li>
+              <li>BERT 类双向可看全文，擅理解；GPT 类因果擅生成</li>
+              <li>Agent 聊天模型多为因果解码器；嵌入模型常双向或专用架构</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：生成式约束。Causal mask 使位置 i 只能看 ≤i 的
+                token，保证自回归可训练一致。BERT 类双向可看全文，擅理解；GPT
+                类因果擅生成。进一步说，Agent 聊天模型多为因果解码器；嵌入模型常双向或专用架构。
+              </p>
+              <p>
+                别只背名词：要讲清「生成式约束」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-16">
+          <summary>
+            <span class="num">Q16</span><span class="tag d-mid">中</span
+            ><span class="qtext">位置编码（绝对、相对、RoPE）解决什么问题？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">顺序信息</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>纯注意力本身对置换不敏感，需要注入位置信息</li>
+              <li>绝对位置：可学习或正弦；相对/RoPE：更利于长度外推与相对距离建模</li>
+              <li>长上下文产品常靠 RoPE 缩放、ALiBi、稀疏/滑动窗口等变体</li>
+              <li>外推不等于无损：远距离依赖与「中间迷失」仍常见</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：顺序信息。纯注意力本身对置换不敏感，需要注入位置信息。绝对位置：可学习或正弦；相对/RoPE：更利于长度外推与相对距离建模。进一步说，长上下文产品常靠
+                RoPE
+                缩放、ALiBi、稀疏/滑动窗口等变体。同时，外推不等于无损：远距离依赖与「中间迷失」仍常见。
+              </p>
+              <p>
+                别只背名词：要讲清「顺序信息」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-17">
+          <summary>
+            <span class="num">Q17</span><span class="tag d-hard">难</span
+            ><span class="qtext">为什么说长上下文存在「注意力稀释」或 Lost in the Middle？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">长文失效模式</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>相关证据埋在中间时，模型利用率常低于开头/结尾（ empirically）</li>
+              <li>O(n²) 成本与长程噪声使有效信息信噪比下降</li>
+              <li>工程对策：检索重排、分段摘要、把关键约束放开头/结尾、缩小有效上下文</li>
+              <li>加大窗口不能替代好的 Context 工程</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：长文失效模式。相关证据埋在中间时，模型利用率常低于开头/结尾（
+                empirically）。O(n²)
+                成本与长程噪声使有效信息信噪比下降。进一步说，工程对策：检索重排、分段摘要、把关键约束放开头/结尾、缩小有效上下文。同时，加大窗口不能替代好的
+                Context 工程。
+              </p>
+              <p>
+                别只背名词：要讲清「长文失效模式」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-18">
+          <summary>
+            <span class="num">Q18</span><span class="tag d-mid">中</span
+            ><span class="qtext">Prefill 与 Decode 阶段在计算特征上有何不同？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">推理两阶段</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Prefill：并行处理整段 prompt，算力密集、建 KV cache</li>
+              <li>Decode：逐步生成，受内存带宽/KV 读取制约更明显</li>
+              <li>Agent 多轮短生成多次 prefill 追加，与一次超长生成的瓶颈画像不同</li>
+              <li>批处理、连续批处理（continuous batching）主要优化 decode 吞吐</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：推理两阶段。Prefill：并行处理整段 prompt，算力密集、建 KV
+                cache。Decode：逐步生成，受内存带宽/KV 读取制约更明显。进一步说，Agent
+                多轮短生成多次 prefill
+                追加，与一次超长生成的瓶颈画像不同。同时，批处理、连续批处理（continuous
+                batching）主要优化 decode 吞吐。
+              </p>
+              <p>
+                别只背名词：要讲清「推理两阶段」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-19">
+          <summary>
+            <span class="num">Q19</span><span class="tag d-low">低</span
+            ><span class="qtext">Transformer 里 FFN（前馈层）大致起什么作用？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">模块分工常识</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>
+                注意力做「路由/聚合」，FFN
+                对每个位置做非线性变换，常被视作储存大量知识的参数主体之一
+              </li>
+              <li>层数加深交替堆叠注意力与 FFN</li>
+              <li>MoE 则是把 FFN 换成稀疏专家路由以扩容</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：模块分工常识。注意力做「路由/聚合」，FFN
+                对每个位置做非线性变换，常被视作储存大量知识的参数主体之一。层数加深交替堆叠注意力与
+                FFN。进一步说，MoE 则是把 FFN 换成稀疏专家路由以扩容。
+              </p>
+              <p>
+                别只背名词：要讲清「模块分工常识」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「模块分工常识」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-20">
+          <summary>
+            <span class="num">Q20</span><span class="tag d-hard">难</span
+            ><span class="qtext">简述「注意力是不是唯一瓶颈」：还有哪些结构限制 Agent 推理？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">架构边界</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>还有：有限上下文、离散采样误差、缺乏可持久外部状态、无内建符号校验</li>
+              <li>训练数据覆盖与对齐目标塑造行为，而非架构单独决定</li>
+              <li>因此 Agent 用工具、记忆、检索、程序校验补架构缺口</li>
+              <li>面试答「换更大 Transformer」不够，要落到系统层补偿</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：架构边界。还有：有限上下文、离散采样误差、缺乏可持久外部状态、无内建符号校验。训练数据覆盖与对齐目标塑造行为，而非架构单独决定。进一步说，因此
+                Agent 用工具、记忆、检索、程序校验补架构缺口。同时，面试答「换更大
+                Transformer」不够，要落到系统层补偿。
+              </p>
+              <p>
+                别只背名词：要讲清「架构边界」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-3">
+        <h2>Embedding / 向量检索原理 <span class="count">· 10 题</span></h2>
+        <details class="q" id="q-21">
+          <summary>
+            <span class="num">Q21</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是文本 Embedding？它把文本映射成什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">向量表示</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>把文本映射到固定维实数向量，使语义相近的文本在空间中更近</li>
+              <li>用于检索、聚类、去重、路由，而非直接生成回答</li>
+              <li>同模型同任务下才可比较；不同 embedding 模型的向量不可混用</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：向量表示。把文本映射到固定维实数向量，使语义相近的文本在空间中更近。用于检索、聚类、去重、路由，而非直接生成回答。进一步说，同模型同任务下才可比较；不同
+                embedding 模型的向量不可混用。
+              </p>
+              <p>
+                别只背名词：要讲清「向量表示」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「向量表示」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-22">
+          <summary>
+            <span class="num">Q22</span><span class="tag d-low">低</span
+            ><span class="qtext">余弦相似度与欧氏距离在检索里怎么选？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">相似度度量</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>余弦关注方向（夹角），对长度不敏感，文本检索极常用</li>
+              <li>欧氏关注绝对位置差；若向量已 L2 归一化，二者排序常等价/相关</li>
+              <li>点积在归一化后与余弦成正比，ANN 库常直接用内积</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：相似度度量。余弦关注方向（夹角），对长度不敏感，文本检索极常用。欧氏关注绝对位置差；若向量已
+                L2 归一化，二者排序常等价/相关。进一步说，点积在归一化后与余弦成正比，ANN
+                库常直接用内积。
+              </p>
+              <p>
+                别只背名词：要讲清「相似度度量」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「相似度度量」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-23">
+          <summary>
+            <span class="num">Q23</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是稠密检索 vs 稀疏检索（如 BM25）？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">检索范式</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>稀疏：词项权重，擅长精确关键词、专有名词、编号</li>
+              <li>稠密：语义向量，擅同意图、释义、跨表述匹配</li>
+              <li>混合检索（hybrid）+ 融合（RRF 等）常优于单一路线</li>
+              <li>Agent 场景专有名词多时，纯向量易漏检</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：检索范式。稀疏：词项权重，擅长精确关键词、专有名词、编号。稠密：语义向量，擅同意图、释义、跨表述匹配。进一步说，混合检索（hybrid）+
+                融合（RRF 等）常优于单一路线。同时，Agent 场景专有名词多时，纯向量易漏检。
+              </p>
+              <p>
+                别只背名词：要讲清「检索范式」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-24">
+          <summary>
+            <span class="num">Q24</span><span class="tag d-mid">中</span
+            ><span class="qtext">ANN（近似近邻）如 HNSW、IVF 在换什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">索引权衡</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>用近似换速度与内存，相对精确暴力搜索有召回损失</li>
+              <li>HNSW：图索引，高召回高内存；IVF：聚类倒排，可配合 PQ 压缩</li>
+              <li>参数（efSearch、nprobe）影响延迟-召回曲线</li>
+              <li>数据更新频繁时要考虑增量索引与重建策略</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：索引权衡。用近似换速度与内存，相对精确暴力搜索有召回损失。HNSW：图索引，高召回高内存；IVF：聚类倒排，可配合
+                PQ
+                压缩。进一步说，参数（efSearch、nprobe）影响延迟-召回曲线。同时，数据更新频繁时要考虑增量索引与重建策略。
+              </p>
+              <p>
+                别只背名词：要讲清「索引权衡」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-25">
+          <summary>
+            <span class="num">Q25</span><span class="tag d-mid">中</span
+            ><span class="qtext">为什么「Query 与 Document 用同一编码器」有时不够？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">非对称检索</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>问题短、文档长，分布不同；可用双塔（query encoder / doc encoder）</li>
+              <li>或 instruction-tuned embedding：给 query/doc 不同指令前缀</li>
+              <li>文档侧可离线算向量；query 侧在线算</li>
+              <li>Cross-encoder 重排更准但贵，常只对 top-k 使用</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：非对称检索。问题短、文档长，分布不同；可用双塔（query encoder / doc
+                encoder）。或 instruction-tuned embedding：给 query/doc
+                不同指令前缀。进一步说，文档侧可离线算向量；query 侧在线算。同时，Cross-encoder
+                重排更准但贵，常只对 top-k 使用。
+              </p>
+              <p>
+                别只背名词：要讲清「非对称检索」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-26">
+          <summary>
+            <span class="num">Q26</span><span class="tag d-mid">中</span
+            ><span class="qtext">Chunking（分块）的理论动机是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">切块原理</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>embedding 对超长文本会压缩信息；块过大噪声多，过小缺上下文</li>
+              <li>按语义边界（标题、段落）优于死板固定字数；可重叠窗口保连贯</li>
+              <li>块大小应与模型有效利用长度、引用粒度、权限单元对齐</li>
+              <li>切坏了是 RAG 失败的第一大来源之一</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：切块原理。embedding
+                对超长文本会压缩信息；块过大噪声多，过小缺上下文。按语义边界（标题、段落）优于死板固定字数；可重叠窗口保连贯。进一步说，块大小应与模型有效利用长度、引用粒度、权限单元对齐。同时，切坏了是
+                RAG 失败的第一大来源之一。
+              </p>
+              <p>
+                别只背名词：要讲清「切块原理」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-27">
+          <summary>
+            <span class="num">Q27</span><span class="tag d-hard">难</span
+            ><span class="qtext">解释「向量空间各向异性」或维度灾难对检索的影响直觉。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">空间病态</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>高维空间距离集中，区分度下降；需好模型与归一化</li>
+              <li>各向异性：向量挤在锥体，余弦区分变差；对比学习等训练缓解</li>
+              <li>实践：定期用业务 query 测召回，而非假设「维数越高越好」</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：空间病态。高维空间距离集中，区分度下降；需好模型与归一化。各向异性：向量挤在锥体，余弦区分变差；对比学习等训练缓解。进一步说，实践：定期用业务
+                query 测召回，而非假设「维数越高越好」。
+              </p>
+              <p>
+                别只背名词：要讲清「空间病态」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-28">
+          <summary>
+            <span class="num">Q28</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是 Matryoshka / 可变维度 Embedding 的直觉价值？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">弹性向量</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>训练时让前缀维度仍保持语义，可用短向量降成本</li>
+              <li>先短向量粗召回再长向量精排，是成本-质量旋钮</li>
+              <li>存储与 ANN 内存随维度下降明显</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：弹性向量。训练时让前缀维度仍保持语义，可用短向量降成本。先短向量粗召回再长向量精排，是成本-质量旋钮。进一步说，存储与
+                ANN 内存随维度下降明显。
+              </p>
+              <p>
+                别只背名词：要讲清「弹性向量」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「弹性向量」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-29">
+          <summary>
+            <span class="num">Q29</span><span class="tag d-low">低</span
+            ><span class="qtext">Embedding 模型与 Chat 模型可以混用吗？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">模型职责</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>通常不行：embedding 专用模型输出向量；chat 输出 token</li>
+              <li>有些 API 提供同一厂商的两套端点，仍是不同权重/头</li>
+              <li>不要用 chat「请输出向量」冒充 embedding——不稳定且不可索引</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：模型职责。通常不行：embedding 专用模型输出向量；chat 输出
+                token。有些 API 提供同一厂商的两套端点，仍是不同权重/头。进一步说，不要用
+                chat「请输出向量」冒充 embedding——不稳定且不可索引。
+              </p>
+              <p>
+                别只背名词：要讲清「模型职责」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-30">
+          <summary>
+            <span class="num">Q30</span><span class="tag d-mid">中</span
+            ><span class="qtext">重排（Rerank）在管线中处于什么位置？原理是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">精排阶段</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>先召回（稀疏/稠密/混合）拿候选，再用 cross-encoder 等对 (q,d) 联合打分</li>
+              <li>联合编码捕捉细交互，比双塔准，但 O(k) 次前向，k 不能太大</li>
+              <li>Agent 工具里：retrieve → rerank → 再交给 LLM 生成/引用</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：精排阶段。先召回（稀疏/稠密/混合）拿候选，再用 cross-encoder 等对
+                (q,d) 联合打分。联合编码捕捉细交互，比双塔准，但 O(k) 次前向，k
+                不能太大。进一步说，Agent 工具里：retrieve → rerank → 再交给 LLM 生成/引用。
+              </p>
+              <p>
+                别只背名词：要讲清「精排阶段」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-4">
+        <h2>Prompt 工程原理 <span class="count">· 8 题</span></h2>
+        <details class="q" id="q-31">
+          <summary>
+            <span class="num">Q31</span><span class="tag d-low">低</span
+            ><span class="qtext">为什么 Prompt 对「同一模型」能显著改变行为？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">条件生成本质</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>自回归模型以已有 token 为条件；Prompt 就是条件上下文</li>
+              <li>改变条件即改变下一步分布，从而改变风格、格式、工具倾向</li>
+              <li>不是「魔法咒语」，是在利用条件概率与对齐后的遵从性</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：条件生成本质。自回归模型以已有 token 为条件；Prompt
+                就是条件上下文。改变条件即改变下一步分布，从而改变风格、格式、工具倾向。容易混淆的对比是：不是「魔法咒语」，是在利用条件概率与对齐后的遵从性。回答时把「是什么」和「不是什么」一起说清。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「条件生成本质」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-32">
+          <summary>
+            <span class="num">Q32</span><span class="tag d-mid">中</span
+            ><span class="qtext">解释 In-context Learning：模型在「学」还是在「检索模式」？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">ICL 机制争论</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>前向过程中权重不更新；所谓学习是激活已有模式/算法</li>
+              <li>示例提供任务格式、标签空间、边缘案例对照</li>
+              <li>示例质量与代表性远重要于堆数量；噪声示例会带偏</li>
+              <li>长示例占窗口，与指令、工具定义争配额</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：ICL
+                机制争论。前向过程中权重不更新；所谓学习是激活已有模式/算法。示例提供任务格式、标签空间、边缘案例对照。进一步说，示例质量与代表性远重要于堆数量；噪声示例会带偏。同时，长示例占窗口，与指令、工具定义争配额。
+              </p>
+              <p>
+                别只背名词：要讲清「ICL 机制争论」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-33">
+          <summary>
+            <span class="num">Q33</span><span class="tag d-mid">中</span
+            ><span class="qtext">CoT、少样本、自我一致性（Self-Consistency）各自的原理假设？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">推理激发技巧</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>CoT：诱导中间推理 token，把计算摊到更多步（不等价于真逻辑）</li>
+              <li>少样本：锚定格式与决策边界</li>
+              <li>Self-Consistency：多样采样多条链再投票，换算力换稳健</li>
+              <li>Agent 中 CoT 可能泄露进用户可见层或干扰工具 JSON——需隔离</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：推理激发技巧。CoT：诱导中间推理
+                token，把计算摊到更多步（不等价于真逻辑）。少样本：锚定格式与决策边界。进一步说，Self-Consistency：多样采样多条链再投票，换算力换稳健。同时，Agent
+                中 CoT 可能泄露进用户可见层或干扰工具 JSON——需隔离。
+              </p>
+              <p>
+                别只背名词：要讲清「推理激发技巧」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-34">
+          <summary>
+            <span class="num">Q34</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是「指令层级 / 优先级」问题？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">冲突指令</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>System、开发者、用户、工具结果、网页内容可能互相冲突</li>
+              <li>模型对优先级的遵守并不完美，易被后文或角色扮演覆盖</li>
+              <li>应用应：关键安全规则放运行时强制；Prompt 只做软约束</li>
+              <li>外部不可信内容要明确隔离标记，降低间接注入成功面</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：冲突指令。System、开发者、用户、工具结果、网页内容可能互相冲突。模型对优先级的遵守并不完美，易被后文或角色扮演覆盖。进一步说，应用应：关键安全规则放运行时强制；Prompt
+                只做软约束。同时，外部不可信内容要明确隔离标记，降低间接注入成功面。
+              </p>
+              <p>
+                别只背名词：要讲清「冲突指令」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-35">
+          <summary>
+            <span class="num">Q35</span><span class="tag d-low">低</span
+            ><span class="qtext">结构化输出为什么比「请用 JSON 回答」更可靠？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">约束解码直觉</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>纯 Prompt 约束是软的，模型仍可输出非法 JSON</li>
+              <li>JSON Schema / grammar / tool schema 可在解码时限制合法 token</li>
+              <li>Agent 工具参数尤其依赖硬约束，减少解析失败重试</li>
+              <li>仍需服务端校验类型与业务不变量</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：约束解码直觉。纯 Prompt 约束是软的，模型仍可输出非法 JSON。JSON
+                Schema / grammar / tool schema 可在解码时限制合法 token。进一步说，Agent
+                工具参数尤其依赖硬约束，减少解析失败重试。同时，仍需服务端校验类型与业务不变量。
+              </p>
+              <p>
+                别只背名词：要讲清「约束解码直觉」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-36">
+          <summary>
+            <span class="num">Q36</span><span class="tag d-hard">难</span
+            ><span class="qtext">什么是 Prompt Injection？与 Jailbreak 在机制上如何区分？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">对抗性提示</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Jailbreak：用户直接试图绕过安全策略</li>
+              <li>间接注入：恶意指令藏在工具返回/网页/邮件，被模型当指令执行</li>
+              <li>共同点：利用「指令与数据同通道」的架构弱点</li>
+              <li>缓解：权限最小化、输出进策略引擎、敏感工具二次确认、内容沙箱</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：对抗性提示。Jailbreak：用户直接试图绕过安全策略。间接注入：恶意指令藏在工具返回/网页/邮件，被模型当指令执行。进一步说，共同点：利用「指令与数据同通道」的架构弱点。同时，缓解：权限最小化、输出进策略引擎、敏感工具二次确认、内容沙箱。
+              </p>
+              <p>
+                别只背名词：要讲清「对抗性提示」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-37">
+          <summary>
+            <span class="num">Q37</span><span class="tag d-mid">中</span
+            ><span class="qtext">为什么「负面约束」（不要做 X）常常不够？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">指令遵循局限</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>模型更易跟随正面示范与格式；否定易被忽略或诱发提及 X</li>
+              <li>应改为：允许集、成功样例、工具白名单、程序拦截</li>
+              <li>重复强调不如改变奖励与解码约束</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：指令遵循局限。模型更易跟随正面示范与格式；否定易被忽略或诱发提及
+                X。应改为：允许集、成功样例、工具白名单、程序拦截。进一步说，重复强调不如改变奖励与解码约束。
+              </p>
+              <p>
+                别只背名词：要讲清「指令遵循局限」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「指令遵循局限」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-38">
+          <summary>
+            <span class="num">Q38</span><span class="tag d-mid">中</span
+            ><span class="qtext">角色设定（Persona）对输出分布的影响机制是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">人设条件化</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>人设提供风格、语气、知识边界的条件线索</li>
+              <li>过强人设可能抑制拒答或诱发编造「符合人设」的细节</li>
+              <li>Agent 人设应服务任务成功指标，并与安全策略解耦</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：人设条件化。人设提供风格、语气、知识边界的条件线索。过强人设可能抑制拒答或诱发编造「符合人设」的细节。进一步说，Agent
+                人设应服务任务成功指标，并与安全策略解耦。
+              </p>
+              <p>
+                别只背名词：要讲清「人设条件化」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「人设条件化」。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-5">
+        <h2>Agent 循环与规划理论 <span class="count">· 12 题</span></h2>
+        <details class="q" id="q-39">
+          <summary>
+            <span class="num">Q39</span><span class="tag d-low">低</span
+            ><span class="qtext">从理论上描述 Agent 的基本控制回路。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">感知-决策-行动闭环</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>
+                观察（用户目标+状态+工具结果）→ 推理/决策 → 选择动作（应答或工具）→ 环境反馈 →
+                再观察
+              </li>
+              <li>LLM 提供策略近似；环境与工具提供真实状态转移</li>
+              <li>终止：完成、拒绝、达步数/预算、需人接管</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：感知-决策-行动闭环。观察（用户目标+状态+工具结果）→ 推理/决策 →
+                选择动作（应答或工具）→ 环境反馈 → 再观察。LLM
+                提供策略近似；环境与工具提供真实状态转移。进一步说，终止：完成、拒绝、达步数/预算、需人接管。
+              </p>
+              <p>
+                别只背名词：要讲清「感知-决策-行动闭环」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-40">
+          <summary>
+            <span class="num">Q40</span><span class="tag d-mid">中</span
+            ><span class="qtext">ReAct 的理论贡献是什么？它假设了什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">推理与行动交织</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>把「显式推理痕迹」与「行动」交替，便于用工具补知识、纠偏</li>
+              <li>假设：中间思考有助于更好选工具；观察能纠正错误信念</li>
+              <li>局限：思考可幻觉；轨迹变长烧窗口；需外部停止与校验</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：推理与行动交织。把「显式推理痕迹」与「行动」交替，便于用工具补知识、纠偏。假设：中间思考有助于更好选工具；观察能纠正错误信念。进一步说，局限：思考可幻觉；轨迹变长烧窗口；需外部停止与校验。
+              </p>
+              <p>
+                别只背名词：要讲清「推理与行动交织」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「推理与行动交织」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-41">
+          <summary>
+            <span class="num">Q41</span><span class="tag d-mid">中</span
+            ><span class="qtext">Plan-and-Execute 相对 ReAct 的理论利弊？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">先规划后执行</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>利：全局目标分解更清晰、可并行子任务、便于人审计划</li>
+              <li>弊：环境变化使计划过时；前期规划错误级联</li>
+              <li>实践常「轻量计划 + 局部 ReAct 重规划」混合</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：先规划后执行。利：全局目标分解更清晰、可并行子任务、便于人审计划。弊：环境变化使计划过时；前期规划错误级联。进一步说，实践常「轻量计划
+                + 局部 ReAct 重规划」混合。
+              </p>
+              <p>
+                别只背名词：要讲清「先规划后执行」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「先规划后执行」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-42">
+          <summary>
+            <span class="num">Q42</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是「部分可观测」对 Agent 的含义？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">POMDP 直觉</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Agent 看不到完整世界状态，只见观测（工具返回、UI、用户话）</li>
+              <li>需要信念状态：记忆、假设、待验证问题</li>
+              <li>乱调工具或重复询问，常因信念未更新或未显式建模不确定性</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：POMDP 直觉。Agent
+                看不到完整世界状态，只见观测（工具返回、UI、用户话）。需要信念状态：记忆、假设、待验证问题。进一步说，乱调工具或重复询问，常因信念未更新或未显式建模不确定性。
+              </p>
+              <p>
+                别只背名词：要讲清「POMDP
+                直觉」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义 + 为什么重要
+                + 什么条件下会失效，就覆盖了「POMDP 直觉」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-43">
+          <summary>
+            <span class="num">Q43</span><span class="tag d-hard">难</span
+            ><span class="qtext">如何从「搜索」视角理解 Agent 轨迹？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">动作空间搜索</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>每步在语言/工具动作空间中搜索；LLM 是启发式策略</li>
+              <li>宽度（并行工具）与深度（多步）消耗不同资源</li>
+              <li>无好启发式会组合爆炸；约束动作空间（少而精的工具）极关键</li>
+              <li>回溯、检查点、对比多条计划是显式搜索策略</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：动作空间搜索。每步在语言/工具动作空间中搜索；LLM
+                是启发式策略。宽度（并行工具）与深度（多步）消耗不同资源。进一步说，无好启发式会组合爆炸；约束动作空间（少而精的工具）极关键。同时，回溯、检查点、对比多条计划是显式搜索策略。
+              </p>
+              <p>
+                别只背名词：要讲清「动作空间搜索」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-44">
+          <summary>
+            <span class="num">Q44</span><span class="tag d-mid">中</span
+            ><span class="qtext">解释「目标条件策略」：同一模型如何服务不同任务？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">条件化策略</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>目标、约束、工具集进入上下文，条件化下一动作分布</li>
+              <li>System/工具定义改变可用动作与偏好</li>
+              <li>因此「换工具集」≈「换策略可用集」，不只是加 API</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：条件化策略。目标、约束、工具集进入上下文，条件化下一动作分布。System/工具定义改变可用动作与偏好。进一步说，因此「换工具集」≈「换策略可用集」，不只是加
+                API。
+              </p>
+              <p>
+                别只背名词：要讲清「条件化策略」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「条件化策略」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-45">
+          <summary>
+            <span class="num">Q45</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是「信用分配」问题在多步 Agent 中的表现？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">多步归责</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>最终成败难归因到某次工具或某句推理</li>
+              <li>导致调试困难、强化学习信号稀疏</li>
+              <li>工程用：逐步断言、中间黄金标签、轨迹评分、工具单元测试弥补</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：多步归责。最终成败难归因到某次工具或某句推理。导致调试困难、强化学习信号稀疏。进一步说，工程用：逐步断言、中间黄金标签、轨迹评分、工具单元测试弥补。
+              </p>
+              <p>
+                别只背名词：要讲清「多步归责」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「多步归责」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-46">
+          <summary>
+            <span class="num">Q46</span><span class="tag d-low">低</span
+            ><span class="qtext">为什么需要显式终止条件而不是让模型自己说「做完了」？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">停机问题工程化</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>模型可能提前宣称完成或永不停止（循环）</li>
+              <li>程序化：最大步数、预算、成功谓词、用户取消、无进度检测</li>
+              <li>「完成」应由可检验状态定义，而非自然语言自报</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：停机问题工程化。模型可能提前宣称完成或永不停止（循环）。程序化：最大步数、预算、成功谓词、用户取消、无进度检测。进一步说，「完成」应由可检验状态定义，而非自然语言自报。
+              </p>
+              <p>
+                别只背名词：要讲清「停机问题工程化」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「停机问题工程化」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-47">
+          <summary>
+            <span class="num">Q47</span><span class="tag d-hard">难</span
+            ><span class="qtext">对比「策略在模型内」与「策略在工作流引擎内」。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">神经 vs 符号控制</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>模型内：灵活、泛化，但不可控、难证明</li>
+              <li>引擎内：确定性分支、易审计，但脆弱、难覆盖长尾</li>
+              <li>现代 Agent：引擎管权限/预算/审批，模型管局部决策</li>
+              <li>面试强调分层控制，而非二选一</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：神经 vs
+                符号控制。模型内：灵活、泛化，但不可控、难证明。引擎内：确定性分支、易审计，但脆弱、难覆盖长尾。进一步说，现代
+                Agent：引擎管权限/预算/审批，模型管局部决策。同时，面试强调分层控制，而非二选一。
+              </p>
+              <p>
+                别只背名词：要讲清「神经 vs
+                符号控制」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-48">
+          <summary>
+            <span class="num">Q48</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是「工具增强型推理」与「纯链上推理」的差别？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">外化计算</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>纯链上：只在 token 里「想」，易算错、过时、幻觉</li>
+              <li>工具增强：把计算、检索、执行外放到可靠系统</li>
+              <li>理论：扩展有效计算与可验证性；代价是延迟与接口失败模式</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：外化计算。纯链上：只在 token
+                里「想」，易算错、过时、幻觉。工具增强：把计算、检索、执行外放到可靠系统。进一步说，理论：扩展有效计算与可验证性；代价是延迟与接口失败模式。
+              </p>
+              <p>
+                别只背名词：要讲清「外化计算」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「外化计算」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-49">
+          <summary>
+            <span class="num">Q49</span><span class="tag d-mid">中</span
+            ><span class="qtext">多 Agent 协作在理论上多了哪些问题？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">分布式决策</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>通信内容选择、角色分工、冲突消解、共享世界状态一致性</li>
+              <li>易出现重复劳动、责任真空、上下文碎片化</li>
+              <li>需要协议：谁拥有目标、如何汇总、何时升级到人</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：分布式决策。通信内容选择、角色分工、冲突消解、共享世界状态一致性。易出现重复劳动、责任真空、上下文碎片化。进一步说，需要协议：谁拥有目标、如何汇总、何时升级到人。
+              </p>
+              <p>
+                别只背名词：要讲清「分布式决策」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「分布式决策」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-50">
+          <summary>
+            <span class="num">Q50</span><span class="tag d-low">低</span
+            ><span class="qtext">「规划」与「执行」分离失败时的典型理论症状是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">计划失效</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>计划基于过时假设；执行中观察与计划前提冲突却不重规划</li>
+              <li>过度规划消耗窗口与延迟；过浅规划导致盲目试错</li>
+              <li>健康系统：监测前提破坏 → 触发重规划</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：计划失效。计划基于过时假设；执行中观察与计划前提冲突却不重规划。过度规划消耗窗口与延迟；过浅规划导致盲目试错。进一步说，健康系统：监测前提破坏
+                → 触发重规划。
+              </p>
+              <p>
+                别只背名词：要讲清「计划失效」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「计划失效」。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-6">
+        <h2>Tool Calling / MCP 协议常识 <span class="count">· 10 题</span></h2>
+        <details class="q" id="q-51">
+          <summary>
+            <span class="num">Q51</span><span class="tag d-low">低</span
+            ><span class="qtext">从协议视角，一次 Tool Call 最少包含哪些信息？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">调用最小集</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>工具名（或 ID）、参数（结构化）、调用 ID（用于对齐结果）</li>
+              <li>可选：思考/并行标记；结果侧：同一 ID、状态、负载或错误</li>
+              <li>模型输出的是「意图」；真正副作用在运行时执行器</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：调用最小集。工具名（或 ID）、参数（结构化）、调用
+                ID（用于对齐结果）。可选：思考/并行标记；结果侧：同一
+                ID、状态、负载或错误。进一步说，模型输出的是「意图」；真正副作用在运行时执行器。
+              </p>
+              <p>
+                别只背名词：要讲清「调用最小集」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「调用最小集」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-52">
+          <summary>
+            <span class="num">Q52</span><span class="tag d-mid">中</span
+            ><span class="qtext">为什么要把工具定义放进模型上下文？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">动作空间条件化</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>名称、描述、JSON Schema 条件化「何时调用、参数长什么样」</li>
+              <li>描述是检索/路由信号；写糊会导致选错工具</li>
+              <li>工具过多会竞争注意力，出现路由混乱——需场景化裁剪</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：动作空间条件化。名称、描述、JSON Schema
+                条件化「何时调用、参数长什么样」。描述是检索/路由信号；写糊会导致选错工具。进一步说，工具过多会竞争注意力，出现路由混乱——需场景化裁剪。
+              </p>
+              <p>
+                别只背名词：要讲清「动作空间条件化」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「动作空间条件化」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-53">
+          <summary>
+            <span class="num">Q53</span><span class="tag d-low">低</span
+            ><span class="qtext">MCP（Model Context Protocol）在概念上解决什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">工具/上下文互联标准</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>一种让宿主（Host）与外部资源/工具服务器发现与交互的开放协议思路</li>
+              <li>目标：标准化「能力发现、调用、资源读取」减少一对一适配</li>
+              <li>概念层：Client/Host/Server 角色分离，权限在宿主侧强制</li>
+              <li>不等于自动安全：仍需鉴权、沙箱、允许列表</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：工具/上下文互联标准。一种让宿主（Host）与外部资源/工具服务器发现与交互的开放协议思路。目标：标准化「能力发现、调用、资源读取」减少一对一适配。进一步说，概念层：Client/Host/Server
+                角色分离，权限在宿主侧强制。
+              </p>
+              <p>
+                容易混淆的对比是：不等于自动安全：仍需鉴权、沙箱、允许列表。回答时把「是什么」和「不是什么」一起说清。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-54">
+          <summary>
+            <span class="num">Q54</span><span class="tag d-mid">中</span
+            ><span class="qtext">对比「函数调用 API」与「纯文本模拟工具」的可靠性差异。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">通道设计</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>专用 API/角色：解析稳定、可约束 schema、易观测</li>
+              <li>纯文本：易被格式噪声破坏，难与普通回答分离</li>
+              <li>生产 Agent 应优先硬通道；文本协议仅作兼容兜底</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：通道设计。专用 API/角色：解析稳定、可约束
+                schema、易观测。纯文本：易被格式噪声破坏，难与普通回答分离。进一步说，生产 Agent
+                应优先硬通道；文本协议仅作兼容兜底。
+              </p>
+              <p>
+                别只背名词：要讲清「通道设计」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「通道设计」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-55">
+          <summary>
+            <span class="num">Q55</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是「工具幻觉」（Hallucinated Tools / Args）？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">虚假调用</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>编造不存在的工具名，或捏造参数字段/ID</li>
+              <li>根因：分布外目标、描述不清、过强完成欲</li>
+              <li>缓解：严格允许列表校验、schema 拒绝未知字段、错误回灌再试、少而精工具</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：虚假调用。编造不存在的工具名，或捏造参数字段/ID。根因：分布外目标、描述不清、过强完成欲。进一步说，缓解：严格允许列表校验、schema
+                拒绝未知字段、错误回灌再试、少而精工具。
+              </p>
+              <p>
+                别只背名词：要讲清「虚假调用」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「虚假调用」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-56">
+          <summary>
+            <span class="num">Q56</span><span class="tag d-hard">难</span
+            ><span class="qtext">并行 Tool Calls 在一致性理论上要注意什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">并发语义</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>是否彼此独立？有共享状态时并行可能竞态</li>
+              <li>部分失败：其余结果如何解释？是否回滚？</li>
+              <li>对模型呈现：应标明哪些成功/失败，避免当成全成功</li>
+              <li>幂等与去重键是执行层责任，不是模型责任</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：并发语义。是否彼此独立？有共享状态时并行可能竞态。部分失败：其余结果如何解释？是否回滚？进一步说，对模型呈现：应标明哪些成功/失败，避免当成全成功。同时，幂等与去重键是执行层责任，不是模型责任。
+              </p>
+              <p>
+                别只背名词：要讲清「并发语义」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-57">
+          <summary>
+            <span class="num">Q57</span><span class="tag d-mid">中</span
+            ><span class="qtext">工具结果为什么既是「数据」也可能被当成「指令」？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">通道混淆</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>同一上下文里，结果文本可含诱导性语句（间接注入）</li>
+              <li>模型缺乏硬隔离「数据 vs 指令」的保证</li>
+              <li>设计：结果包在明确边界、敏感字段结构化、高危动作不由结果文本直接触发</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：通道混淆。同一上下文里，结果文本可含诱导性语句（间接注入）。模型缺乏硬隔离「数据
+                vs
+                指令」的保证。进一步说，设计：结果包在明确边界、敏感字段结构化、高危动作不由结果文本直接触发。
+              </p>
+              <p>
+                别只背名词：要讲清「通道混淆」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「通道混淆」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-58">
+          <summary>
+            <span class="num">Q58</span><span class="tag d-low">低</span
+            ><span class="qtext">「工具描述」写得好的认知标准是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">可路由文案</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>说清能力边界、输入输出、副作用、何时不该用</li>
+              <li>与易混淆工具的区分点写明</li>
+              <li>避免空话；给关键约束（单位、时区、ID 格式）</li>
+              <li>描述是给模型的「接口文档」，也是评测路由的特征</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：可路由文案。说清能力边界、输入输出、副作用、何时不该用。与易混淆工具的区分点写明。进一步说，避免空话；给关键约束（单位、时区、ID
+                格式）。同时，描述是给模型的「接口文档」，也是评测路由的特征。
+              </p>
+              <p>
+                别只背名词：要讲清「可路由文案」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「可路由文案」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-59">
+          <summary>
+            <span class="num">Q59</span><span class="tag d-mid">中</span
+            ><span class="qtext">MCP 资源（Resources）与工具（Tools）在概念上如何分工？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">读模型 vs 动作</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Resources：偏可读上下文/数据暴露（文件、页面、记录）</li>
+              <li>Tools：偏有副作用或计算的操作</li>
+              <li>Prompts 模板等也可作为可发现能力（视实现）</li>
+              <li>宿主决定对模型暴露哪些、以何种形式进上下文</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：读模型 vs
+                动作。Resources：偏可读上下文/数据暴露（文件、页面、记录）。Tools：偏有副作用或计算的操作。进一步说，Prompts
+                模板等也可作为可发现能力（视实现）。同时，宿主决定对模型暴露哪些、以何种形式进上下文。
+              </p>
+              <p>
+                别只背名词：要讲清「读模型 vs
+                动作」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-60">
+          <summary>
+            <span class="num">Q60</span><span class="tag d-mid">中</span
+            ><span class="qtext">为什么说「执行权限必须在运行时，而不是在 Prompt 里」？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">可信计算基</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>Prompt 可被注入或忽视；模型输出不可作授权依据</li>
+              <li>运行时：身份、租户、OAuth、审批、速率限制、审计</li>
+              <li>模型最多提出意图；策略引擎决定是否执行</li>
+              <li>这是 Agent 安全的第一性原理</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：可信计算基。Prompt
+                可被注入或忽视；模型输出不可作授权依据。运行时：身份、租户、OAuth、审批、速率限制、审计。进一步说，模型最多提出意图；策略引擎决定是否执行。同时，这是
+                Agent 安全的第一性原理。
+              </p>
+              <p>
+                别只背名词：要讲清「可信计算基」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-7">
+        <h2>记忆与 Context 管理原理 <span class="count">· 8 题</span></h2>
+        <details class="q" id="q-61">
+          <summary>
+            <span class="num">Q61</span><span class="tag d-low">低</span
+            ><span class="qtext">区分：上下文窗口、工作记忆、长期记忆（概念层）。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">三层记忆</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>窗口：单次推理可见的 token 缓冲</li>
+              <li>工作记忆：当前任务相关的结构化状态（目标、槽位、草稿）</li>
+              <li>长期记忆：跨会话的用户/世界知识（向量库、画像、笔记）</li>
+              <li>三者存储介质与写入策略不同，不能混为一谈</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：三层记忆。窗口：单次推理可见的 token
+                缓冲。工作记忆：当前任务相关的结构化状态（目标、槽位、草稿）。进一步说，长期记忆：跨会话的用户/世界知识（向量库、画像、笔记）。同时，三者存储介质与写入策略不同，不能混为一谈。
+              </p>
+              <p>
+                别只背名词：要讲清「三层记忆」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-62">
+          <summary>
+            <span class="num">Q62</span><span class="tag d-mid">中</span
+            ><span class="qtext">为什么「对话历史原样拼接」不是可扩展记忆？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">线性历史缺陷</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>O(轮数) 增长迅速撞窗；噪声与过时指令累积</li>
+              <li>早期约束被稀释；成本与延迟线性恶化</li>
+              <li>需要摘要、槽位抽取、检索式回忆、状态机外置</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：线性历史缺陷。O(轮数)
+                增长迅速撞窗；噪声与过时指令累积。早期约束被稀释；成本与延迟线性恶化。进一步说，需要摘要、槽位抽取、检索式回忆、状态机外置。
+              </p>
+              <p>
+                别只背名词：要讲清「线性历史缺陷」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「线性历史缺陷」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-63">
+          <summary>
+            <span class="num">Q63</span><span class="tag d-mid">中</span
+            ><span class="qtext">记忆写入的「选择压力」应依据什么原则？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">写什么</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>稳定偏好、关键事实、未完成承诺、可验证结论</li>
+              <li>避免：一次性情绪、错误猜测、敏感密钥、未确认的推断</li>
+              <li>带来源、时间戳、置信度；支持遗忘与更正</li>
+              <li>错记比不记更伤：污染会在后续轮被当真理</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：写什么。稳定偏好、关键事实、未完成承诺、可验证结论。避免：一次性情绪、错误猜测、敏感密钥、未确认的推断。进一步说，带来源、时间戳、置信度；支持遗忘与更正。同时，错记比不记更伤：污染会在后续轮被当真理。
+              </p>
+              <p>
+                别只背名词：要讲清「写什么」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「写什么」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-64">
+          <summary>
+            <span class="num">Q64</span><span class="tag d-hard">难</span
+            ><span class="qtext">解释 Context 压缩的信息论直觉与失真风险。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">有损压缩</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>摘要是有损压缩，必丢细节；可能丢数字、否定词、约束</li>
+              <li>分层摘要、保留原始锚点（ID/链接）、关键字段结构化可降损</li>
+              <li>压缩策略应可测：压缩后仍能否完成金标任务</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：有损压缩。摘要是有损压缩，必丢细节；可能丢数字、否定词、约束。分层摘要、保留原始锚点（ID/链接）、关键字段结构化可降损。进一步说，压缩策略应可测：压缩后仍能否完成金标任务。
+              </p>
+              <p>
+                别只背名词：要讲清「有损压缩」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-65">
+          <summary>
+            <span class="num">Q65</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是「状态外置」？为何对 Agent 至关重要？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">RunState 思想</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>把任务进度、已用工具、审批状态放在程序对象/DB，而非只靠模型回忆</li>
+              <li>崩溃恢复、审计、多端同步依赖外置状态</li>
+              <li>模型读状态快照作条件，写回经校验的补丁</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：RunState
+                思想。把任务进度、已用工具、审批状态放在程序对象/DB，而非只靠模型回忆。崩溃恢复、审计、多端同步依赖外置状态。进一步说，模型读状态快照作条件，写回经校验的补丁。
+              </p>
+              <p>
+                别只背名词：要讲清「RunState
+                思想」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义 + 为什么重要
+                + 什么条件下会失效，就覆盖了「RunState 思想」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-66">
+          <summary>
+            <span class="num">Q66</span><span class="tag d-low">低</span
+            ><span class="qtext">滑动窗口、摘要窗口、检索增强窗口如何选型？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">窗口策略</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>滑动：实现简单，丢早期；适短任务</li>
+              <li>摘要：保主线丢细节；适中长会话</li>
+              <li>检索：按需拉相关记忆；适长期助手</li>
+              <li>常组合：近期原文 + 远期摘要 + 检索片段</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：窗口策略。滑动：实现简单，丢早期；适短任务。摘要：保主线丢细节；适中长会话。进一步说，检索：按需拉相关记忆；适长期助手。同时，常组合：近期原文
+                + 远期摘要 + 检索片段。
+              </p>
+              <p>
+                别只背名词：要讲清「窗口策略」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「窗口策略」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-67">
+          <summary>
+            <span class="num">Q67</span><span class="tag d-mid">中</span
+            ><span class="qtext">多租户下记忆隔离的理论底线是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">隔离边界</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>检索与读写必须以租户/用户/会话 ACL 为硬过滤</li>
+              <li>向量库元数据过滤不可省；防跨租户近邻泄漏</li>
+              <li>Prompt 里写「不要泄露」不等于隔离</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：隔离边界。检索与读写必须以租户/用户/会话 ACL
+                为硬过滤。向量库元数据过滤不可省；防跨租户近邻泄漏。进一步说，Prompt
+                里写「不要泄露」不等于隔离。
+              </p>
+              <p>
+                别只背名词：要讲清「隔离边界」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「隔离边界」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-68">
+          <summary>
+            <span class="num">Q68</span><span class="tag d-mid">中</span
+            ><span class="qtext">「遗忘」为什么也是记忆系统的功能？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">时效与更正</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>偏好会变、事实会过期、法规要求删除</li>
+              <li>需要 TTL、用户更正覆盖、软删与审计</li>
+              <li>否则 Agent 表现「固执」或合规风险</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：时效与更正。偏好会变、事实会过期、法规要求删除。需要
+                TTL、用户更正覆盖、软删与审计。进一步说，否则 Agent
+                表现「固执」或合规风险。别只背名词：要讲清「时效与更正」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「时效与更正」。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-8">
+        <h2>RAG 原理与失败模式 <span class="count">· 10 题</span></h2>
+        <details class="q" id="q-69">
+          <summary>
+            <span class="num">Q69</span><span class="tag d-low">低</span
+            ><span class="qtext">用数据流描述经典 RAG 管线。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">索引-检索-生成</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>离线：文档解析→切块→embedding→索引</li>
+              <li>在线：query（可改写）→检索/重排→拼进 Prompt→生成（可要求引用）</li>
+              <li>Agent 中检索常封装为工具，由模型决定是否调用</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：索引-检索-生成。离线：文档解析→切块→embedding→索引。在线：query（可改写）→检索/重排→拼进
+                Prompt→生成（可要求引用）。进一步说，Agent 中检索常封装为工具，由模型决定是否调用。
+              </p>
+              <p>
+                别只背名词：要讲清「索引-检索-生成」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-70">
+          <summary>
+            <span class="num">Q70</span><span class="tag d-mid">中</span
+            ><span class="qtext">RAG 相对「把知识微调进模型」的理论优势与代价？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">外挂知识</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>优势：可更新、可引用、可按权限过滤、可审计来源</li>
+              <li>代价：检索误差、上下文争用、延迟、拼接引发的忽略/冲突</li>
+              <li>知识频繁变或需溯源时 RAG 优先；风格/格式可用轻量微调</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：外挂知识。优势：可更新、可引用、可按权限过滤、可审计来源。代价：检索误差、上下文争用、延迟、拼接引发的忽略/冲突。进一步说，知识频繁变或需溯源时
+                RAG 优先；风格/格式可用轻量微调。
+              </p>
+              <p>
+                别只背名词：要讲清「外挂知识」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「外挂知识」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-71">
+          <summary>
+            <span class="num">Q71</span><span class="tag d-mid">中</span
+            ><span class="qtext">列举 RAG 的主要失败模式（至少五类）。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">失效图谱</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>切块不当：证据碎裂或噪声块</li>
+              <li>检索召回不足/过噪：关键词或语义mismatch</li>
+              <li>排序错误：正确答案在库中但未进 top-k</li>
+              <li>上下文冲突：多文档矛盾，模型乱选或调和幻觉</li>
+              <li>生成忽略证据：有引用仍编造；或拒用正确证据</li>
+              <li>权限/过期文档：检出无权或旧版内容</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：失效图谱。切块不当：证据碎裂或噪声块。检索召回不足/过噪：关键词或语义mismatch。进一步说，排序错误：正确答案在库中但未进
+                top-k。同时，上下文冲突：多文档矛盾，模型乱选或调和幻觉。此外，生成忽略证据：有引用仍编造；或拒用正确证据。再往下落一层，权限/过期文档：检出无权或旧版内容。
+              </p>
+              <p>
+                别只背名词：要讲清「失效图谱」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-72">
+          <summary>
+            <span class="num">Q72</span><span class="tag d-mid">中</span
+            ><span class="qtext">为什么需要 Query 改写 / 多查询？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">查询-文档鸿沟</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>用户话术短、指代多、与文档措辞不一致</li>
+              <li>改写补全实体、拆多意图、生成子查询扩召回</li>
+              <li>风险：改写漂移离题——需约束与评测</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：查询-文档鸿沟。用户话术短、指代多、与文档措辞不一致。改写补全实体、拆多意图、生成子查询扩召回。进一步说，风险：改写漂移离题——需约束与评测。别只背名词：要讲清「查询-文档鸿沟」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「查询-文档鸿沟」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-73">
+          <summary>
+            <span class="num">Q73</span><span class="tag d-hard">难</span
+            ><span class="qtext">什么是「检索器-生成器失配」？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">模块目标不一致</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>检索优化相似度，生成优化似然/偏好，二者最优解不同</li>
+              <li>高相似块未必含可支撑答案的证据跨度</li>
+              <li>需任务导向的检索训练、重排、或端到端反馈（难且贵）</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：模块目标不一致。检索优化相似度，生成优化似然/偏好，二者最优解不同。高相似块未必含可支撑答案的证据跨度。进一步说，需任务导向的检索训练、重排、或端到端反馈（难且贵）。
+              </p>
+              <p>
+                别只背名词：要讲清「模块目标不一致」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-74">
+          <summary>
+            <span class="num">Q74</span><span class="tag d-mid">中</span
+            ><span class="qtext">引用（Citation）在机制上如何「约束」生成？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">可归因生成</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>要求答案绑定块 ID；后处理校验引用是否支撑断言</li>
+              <li>约束是软的除非程序校验；无校验则假引用常见</li>
+              <li>忠实度评测：NLI/ entailing、人工抽检、拒答当证据不足</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：可归因生成。要求答案绑定块
+                ID；后处理校验引用是否支撑断言。约束是软的除非程序校验；无校验则假引用常见。进一步说，忠实度评测：NLI/
+                entailing、人工抽检、拒答当证据不足。
+              </p>
+              <p>
+                别只背名词：要讲清「可归因生成」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「可归因生成」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-75">
+          <summary>
+            <span class="num">Q75</span><span class="tag d-low">低</span
+            ><span class="qtext">Hybrid RAG 为什么常常更稳？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">互补召回</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>稀疏补专名与精确匹配；稠密补同义与语义</li>
+              <li>融合降低单路系统性偏差</li>
+              <li>代价：管线复杂、调参多——用离线召回曲线指导</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：互补召回。稀疏补专名与精确匹配；稠密补同义与语义。融合降低单路系统性偏差。进一步说，代价：管线复杂、调参多——用离线召回曲线指导。别只背名词：要讲清「互补召回」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「互补召回」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-76">
+          <summary>
+            <span class="num">Q76</span><span class="tag d-mid">中</span
+            ><span class="qtext">Agentic RAG（模型决定是否检索）的理论动机与风险？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">按需检索</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>动机：省成本、避免无关噪声、多跳时迭代取证</li>
+              <li>风险：该检索时不检索→幻觉；过度检索→延迟与噪声</li>
+              <li>需策略：强制检索场景、预算、无证据则拒答</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：按需检索。动机：省成本、避免无关噪声、多跳时迭代取证。风险：该检索时不检索→幻觉；过度检索→延迟与噪声。进一步说，需策略：强制检索场景、预算、无证据则拒答。
+              </p>
+              <p>
+                别只背名词：要讲清「按需检索」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「按需检索」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-77">
+          <summary>
+            <span class="num">Q77</span><span class="tag d-mid">中</span
+            ><span class="qtext">文档更新后索引一致性问题的本质是什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">新鲜度</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>向量索引是知识的物化视图，会与源系统漂移</li>
+              <li>需变更捕获、版本号、失效缓存、回答带时间/版本</li>
+              <li>Agent 引用旧版是系统问题，不只是模型问题</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：新鲜度。向量索引是知识的物化视图，会与源系统漂移。需变更捕获、版本号、失效缓存、回答带时间/版本。进一步说，Agent
+                引用旧版是系统问题，不只是模型问题。
+              </p>
+              <p>
+                别只背名词：要讲清「新鲜度」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「新鲜度」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-78">
+          <summary>
+            <span class="num">Q78</span><span class="tag d-hard">难</span
+            ><span class="qtext">多跳推理型问题为何让朴素 RAG 失效？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">组合证据</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>答案依赖多块联合，单次 top-k 可能各缺一片</li>
+              <li>需要迭代检索、子问题分解、图结构知识或工具查询</li>
+              <li>一次「塞更多块」常引入噪声而非解决组合</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：组合证据。答案依赖多块联合，单次 top-k
+                可能各缺一片。需要迭代检索、子问题分解、图结构知识或工具查询。进一步说，一次「塞更多块」常引入噪声而非解决组合。
+              </p>
+              <p>
+                别只背名词：要讲清「组合证据」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-9">
+        <h2>幻觉、对齐、安全常识 <span class="count">· 10 题</span></h2>
+        <details class="q" id="q-79">
+          <summary>
+            <span class="num">Q79</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是幻觉（Hallucination）？常见类型？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">虚假生成</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>生成不忠实于事实、输入或可验证来源的内容</li>
+              <li>事实幻觉、引用幻觉、推理幻觉、工具/能力幻觉</li>
+              <li>流畅度高不等于真实；对齐可能让错误听起来更自信</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：虚假生成。生成不忠实于事实、输入或可验证来源的内容。事实幻觉、引用幻觉、推理幻觉、工具/能力幻觉。进一步说，流畅度高不等于真实；对齐可能让错误听起来更自信。
+              </p>
+              <p>
+                别只背名词：要讲清「虚假生成」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「虚假生成」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-80">
+          <summary>
+            <span class="num">Q80</span><span class="tag d-mid">中</span
+            ><span class="qtext">幻觉的主要来源机制有哪些？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">成因</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>训练数据噪声/冲突；下一词目标不保证真</li>
+              <li>解码压力下「补全」缺失信息</li>
+              <li>上下文矛盾或证据不足仍被要求作答</li>
+              <li>过时参数知识与 RAG 冲突时乱选</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：成因。训练数据噪声/冲突；下一词目标不保证真。解码压力下「补全」缺失信息。进一步说，上下文矛盾或证据不足仍被要求作答。同时，过时参数知识与
+                RAG 冲突时乱选。
+              </p>
+              <p>
+                别只背名词：要讲清「成因」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「成因」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-81">
+          <summary>
+            <span class="num">Q81</span><span class="tag d-mid">中</span
+            ><span class="qtext">对齐（Alignment）在工程常识里指什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">行为目标一致</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>让模型行为符合人类/产品意图与安全规范</li>
+              <li>手段：SFT、偏好优化、宪法式原则、系统层策略</li>
+              <li>对齐是程度问题：有残余越狱与偏见</li>
+              <li>产品对齐 = 模型对齐 ∩ 运行时策略 ∩ UX</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：行为目标一致。让模型行为符合人类/产品意图与安全规范。手段：SFT、偏好优化、宪法式原则、系统层策略。进一步说，对齐是程度问题：有残余越狱与偏见。同时，产品对齐
+                = 模型对齐 ∩ 运行时策略 ∩ UX。
+              </p>
+              <p>
+                别只背名词：要讲清「行为目标一致」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「行为目标一致」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-82">
+          <summary>
+            <span class="num">Q82</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是有用、诚实、无害（HHH）张力？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">目标冲突</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>过分无害→拒绝过度；过分有用→帮危险事；诚实与讨好冲突</li>
+              <li>Agent 中「有用」易驱动越权工具调用</li>
+              <li>需明确产品优先级并用闸门落实，而非只靠口号</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：目标冲突。过分无害→拒绝过度；过分有用→帮危险事；诚实与讨好冲突。Agent
+                中「有用」易驱动越权工具调用。进一步说，需明确产品优先级并用闸门落实，而非只靠口号。
+              </p>
+              <p>
+                别只背名词：要讲清「目标冲突」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「目标冲突」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-83">
+          <summary>
+            <span class="num">Q83</span><span class="tag d-mid">中</span
+            ><span class="qtext">解释「过度自信」为何危险。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">校准失效</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>概率/语气未校准：错答也斩钉截铁</li>
+              <li>用户与下游 Agent 易误信，级联错误行动</li>
+              <li>对策：证据门槛、不确定表述、低置信转人工、禁止无依据动作</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：校准失效。概率/语气未校准：错答也斩钉截铁。用户与下游 Agent
+                易误信，级联错误行动。进一步说，对策：证据门槛、不确定表述、低置信转人工、禁止无依据动作。
+              </p>
+              <p>
+                别只背名词：要讲清「校准失效」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「校准失效」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-84">
+          <summary>
+            <span class="num">Q84</span><span class="tag d-hard">难</span
+            ><span class="qtext">什么是 Reward Hacking / Goodhart 在 LLM 产品中的影子？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">优化代理指标</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>模型或系统优化「看起来好」的代理指标（点赞、短延迟、表面合规）</li>
+              <li>可能牺牲真实任务成功或安全</li>
+              <li>评测集被刷、LLM-as-judge 被讨好</li>
+              <li>要用多样真实任务与对抗集，定期换血指标</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：优化代理指标。模型或系统优化「看起来好」的代理指标（点赞、短延迟、表面合规）。可能牺牲真实任务成功或安全。进一步说，评测集被刷、LLM-as-judge
+                被讨好。同时，要用多样真实任务与对抗集，定期换血指标。
+              </p>
+              <p>
+                别只背名词：要讲清「优化代理指标」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-85">
+          <summary>
+            <span class="num">Q85</span><span class="tag d-mid">中</span
+            ><span class="qtext">能力边界披露：模型「不知道」时应如何表现才算对齐？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">认识局限</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>承认不确定、请求澄清、调用工具、拒答</li>
+              <li>编造比拒答更糟；Agent 应倾向「查」而非「猜」</li>
+              <li>对工具能力也要诚实：不能调用的不要假装已执行</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：认识局限。承认不确定、请求澄清、调用工具、拒答。编造比拒答更糟；Agent
+                应倾向「查」而非「猜」。进一步说，对工具能力也要诚实：不能调用的不要假装已执行。
+              </p>
+              <p>
+                别只背名词：要讲清「认识局限」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「认识局限」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-86">
+          <summary>
+            <span class="num">Q86</span><span class="tag d-low">低</span
+            ><span class="qtext">安全分层：模型内 vs 应用层 vs 基础设施。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">纵深防御</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>模型内：拒答、对齐训练（软）</li>
+              <li>应用层：权限、审批、允许列表、输入输出过滤（硬）</li>
+              <li>基础设施：网络隔离、密钥管理、审计、沙箱</li>
+              <li>Agent 安全默认假设模型会被骗</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：纵深防御。模型内：拒答、对齐训练（软）。应用层：权限、审批、允许列表、输入输出过滤（硬）。进一步说，基础设施：网络隔离、密钥管理、审计、沙箱。同时，Agent
+                安全默认假设模型会被骗。
+              </p>
+              <p>
+                别只背名词：要讲清「纵深防御」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「纵深防御」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-87">
+          <summary>
+            <span class="num">Q87</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是「双重用途」能力风险？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">同一能力善恶</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>写代码、操浏览器、发邮件既可提效也可作恶</li>
+              <li>风险取决于工具权限与目标，而非能力本身</li>
+              <li>控制面：鉴权、速率、审批、监控异常目标序列</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：同一能力善恶。写代码、操浏览器、发邮件既可提效也可作恶。风险取决于工具权限与目标，而非能力本身。进一步说，控制面：鉴权、速率、审批、监控异常目标序列。
+              </p>
+              <p>
+                别只背名词：要讲清「同一能力善恶」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「同一能力善恶」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-88">
+          <summary>
+            <span class="num">Q88</span><span class="tag d-mid">中</span
+            ><span class="qtext">输出过滤与输入过滤各防什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">闸门位置</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>输入：注入、越狱、恶意文件/URL</li>
+              <li>输出：泄密、违禁、未审批的工具副作用确认前曝光</li>
+              <li>工具参数校验是第三道：类型、范围、租户、幂等键</li>
+              <li>缺一不可形成闭环</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：闸门位置。输入：注入、越狱、恶意文件/URL。输出：泄密、违禁、未审批的工具副作用确认前曝光。进一步说，工具参数校验是第三道：类型、范围、租户、幂等键。同时，缺一不可形成闭环。
+              </p>
+              <p>
+                别只背名词：要讲清「闸门位置」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「闸门位置」。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="cat" id="cat-10">
+        <h2>评测指标与工程权衡常识 <span class="count">· 12 题</span></h2>
+        <details class="q" id="q-89">
+          <summary>
+            <span class="num">Q89</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是 Perplexity？它能直接衡量 Agent 好坏吗？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">语言建模指标</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>困惑度反映模型对文本的预测不确定度，越低越「符合」训练分布</li>
+              <li>不直接等于任务正确、工具选对或用户满意</li>
+              <li>可用于语言模型健康度，不能替代任务评测</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：语言建模指标。困惑度反映模型对文本的预测不确定度，越低越「符合」训练分布。不直接等于任务正确、工具选对或用户满意。进一步说，可用于语言模型健康度，不能替代任务评测。
+              </p>
+              <p>
+                别只背名词：要讲清「语言建模指标」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「语言建模指标」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-90">
+          <summary>
+            <span class="num">Q90</span><span class="tag d-low">低</span
+            ><span class="qtext">BLEU / ROUGE 这类重叠指标在 Agent 场景的局限？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">表面重叠</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>偏字面重合，忽视语义等价与动作正确性</li>
+              <li>Agent 成功常看状态是否达成，而非措辞像不像标准答法</li>
+              <li>可用作辅助，核心应用任务成功与轨迹约束</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：表面重叠。偏字面重合，忽视语义等价与动作正确性。Agent
+                成功常看状态是否达成，而非措辞像不像标准答法。进一步说，可用作辅助，核心应用任务成功与轨迹约束。
+              </p>
+              <p>
+                别只背名词：要讲清「表面重叠」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「表面重叠」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-91">
+          <summary>
+            <span class="num">Q91</span><span class="tag d-mid">中</span
+            ><span class="qtext">解释 Precision / Recall / F1 在检索与工具路由中的含义。</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">分类检索指标</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>检索：Precision@k、Recall@k 衡量 top-k 质量</li>
+              <li>工具路由：选对工具为命中；可用宏/微平均</li>
+              <li>F1 平衡；业务可更关心 Recall（别漏）或 Precision（别乱调）</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：分类检索指标。检索：Precision@k、Recall@k 衡量 top-k
+                质量。工具路由：选对工具为命中；可用宏/微平均。进一步说，F1 平衡；业务可更关心
+                Recall（别漏）或 Precision（别乱调）。
+              </p>
+              <p>
+                别只背名词：要讲清「分类检索指标」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-92">
+          <summary>
+            <span class="num">Q92</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是 Faithfulness / Groundedness？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">忠实度</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>生成内容是否由给定证据支持，而非外部臆造</li>
+              <li>RAG/带引用 Agent 的核心质量维</li>
+              <li>可用 NLI、引用核查、人工协议测量</li>
+              <li>与「事实正确」相关但不等价：证据本身可能错</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：忠实度。生成内容是否由给定证据支持，而非外部臆造。RAG/带引用 Agent
+                的核心质量维。进一步说，可用
+                NLI、引用核查、人工协议测量。同时，与「事实正确」相关但不等价：证据本身可能错。
+              </p>
+              <p>
+                别只背名词：要讲清「忠实度」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「忠实度」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-93">
+          <summary>
+            <span class="num">Q93</span><span class="tag d-mid">中</span
+            ><span class="qtext">Latency 指标应拆哪些分位与阶段？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">延迟画像</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>TTFT、工具往返、端到端；P50/P95/P99</li>
+              <li>平均值掩盖长尾；Agent 多步使尾部更重要</li>
+              <li>用户体感还含「无反馈等待」——需流式与进度</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：延迟画像。TTFT、工具往返、端到端；P50/P95/P99。平均值掩盖长尾；Agent
+                多步使尾部更重要。进一步说，用户体感还含「无反馈等待」——需流式与进度。
+              </p>
+              <p>
+                别只背名词：要讲清「延迟画像」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「延迟画像」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-94">
+          <summary>
+            <span class="num">Q94</span><span class="tag d-mid">中</span
+            ><span class="qtext">如何概念化 Agent 的成本函数？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">成本模型</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>成本 ≈ Σ(prompt tokens + completion + embedding + 工具计费) × 步数</li>
+              <li>固定成本（索引）与变动成本（每次 run）</li>
+              <li>优化：减步、缓存、小模型路由、检索 top-k、避免无谓 CoT</li>
+              <li>设预算熔断与每用户配额</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：成本模型。成本 ≈ Σ(prompt tokens + completion + embedding +
+                工具计费) × 步数。固定成本（索引）与变动成本（每次
+                run）。进一步说，优化：减步、缓存、小模型路由、检索 top-k、避免无谓
+                CoT。同时，设预算熔断与每用户配额。
+              </p>
+              <p>
+                别只背名词：要讲清「成本模型」背后的机制、它解决什么问题、以及什么条件下会失效。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-95">
+          <summary>
+            <span class="num">Q95</span><span class="tag d-hard">难</span
+            ><span class="qtext">质量、延迟、成本的不可能三角在 Agent 里如何表述？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">三角权衡</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>更大模型/更多步/更多检索→质量潜在升，延迟成本升</li>
+              <li>更强约束与人审→安全升，体验延迟升</li>
+              <li>策略：场景分级（简单走小模型快路径，复杂走慢路径）</li>
+              <li>用评测集画 Pareto 前沿再选型，忌空谈「都要最好」</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：三角权衡。更大模型/更多步/更多检索→质量潜在升，延迟成本升。更强约束与人审→安全升，体验延迟升。进一步说，策略：场景分级（简单走小模型快路径，复杂走慢路径）。同时，用评测集画
+                Pareto 前沿再选型，忌空谈「都要最好」。
+              </p>
+              <p>
+                别只背名词：要讲清「三角权衡」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-96">
+          <summary>
+            <span class="num">Q96</span><span class="tag d-mid">中</span
+            ><span class="qtext">什么是在线 vs 离线评测？各解决什么？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">评测闭环</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>离线：金标集、模拟器、可回归、可对比版本</li>
+              <li>在线：真实分布、A/B、反馈与事故信号</li>
+              <li>离线过拟合风险；在线噪声与伦理风险——需两者结合</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：评测闭环。离线：金标集、模拟器、可回归、可对比版本。在线：真实分布、A/B、反馈与事故信号。进一步说，离线过拟合风险；在线噪声与伦理风险——需两者结合。
+              </p>
+              <p>
+                别只背名词：要讲清「评测闭环」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「评测闭环」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-97">
+          <summary>
+            <span class="num">Q97</span><span class="tag d-mid">中</span
+            ><span class="qtext">LLM-as-judge 的主要偏差类型？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">裁判偏差</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>位置偏差、冗长偏好、自我偏好、风格偏好</li>
+              <li>对事实核查不可靠，除非给证据并约束协议</li>
+              <li>应用：多裁判、交换位置、与规则/程序检查器混合</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：裁判偏差。位置偏差、冗长偏好、自我偏好、风格偏好。对事实核查不可靠，除非给证据并约束协议。进一步说，应用：多裁判、交换位置、与规则/程序检查器混合。
+              </p>
+              <p>
+                别只背名词：要讲清「裁判偏差」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「裁判偏差」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-98">
+          <summary>
+            <span class="num">Q98</span><span class="tag d-low">低</span
+            ><span class="qtext">什么是「任务成功率」对 Agent 的操作化定义？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">成功谓词</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>预先定义可检验的结束条件（状态断言、输出 schema、用户确认）</li>
+              <li>区分：完全成功 / 部分成功 / 安全拒答成功 / 失败</li>
+              <li>安全拒答可算正确行为，不应一律当失败</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：成功谓词。预先定义可检验的结束条件（状态断言、输出
+                schema、用户确认）。区分：完全成功 / 部分成功 / 安全拒答成功 /
+                失败。进一步说，安全拒答可算正确行为，不应一律当失败。
+              </p>
+              <p>
+                别只背名词：要讲清「成功谓词」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「成功谓词」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-99">
+          <summary>
+            <span class="num">Q99</span><span class="tag d-mid">中</span
+            ><span class="qtext">缓存（前缀、语义、工具结果）各自的一致性风险？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">缓存权衡</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>前缀缓存：提速但依赖前缀稳定；动态工具列表会破坏</li>
+              <li>语义缓存：相似问返旧答，易过时或错配</li>
+              <li>工具结果缓存：须键含租户与版本；副作用工具默认不缓存</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：缓存权衡。前缀缓存：提速但依赖前缀稳定；动态工具列表会破坏。语义缓存：相似问返旧答，易过时或错配。进一步说，工具结果缓存：须键含租户与版本；副作用工具默认不缓存。
+              </p>
+              <p>
+                别只背名词：要讲清「缓存权衡」背后的机制、它解决什么问题、以及什么条件下会失效。收束一句：定义
+                + 为什么重要 + 什么条件下会失效，就覆盖了「缓存权衡」。
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="q" id="q-100">
+          <summary>
+            <span class="num">Q100</span><span class="tag d-hard">难</span
+            ><span class="qtext">如何设计「可比较」的 Agent 基准，避免刷榜无效？</span>
+          </summary>
+          <div class="body">
+            <h3>考察点</h3>
+            <p class="point">基准效度</p>
+            <h3>答题要点</h3>
+            <ul>
+              <li>固定工具模拟器与环境种子；禁止隐性联网泄露</li>
+              <li>含对抗与长尾；公开集与私有保留集分离</li>
+              <li>报告步数、成本、延迟，不只准确率</li>
+              <li>防止训练污染：定期换题；轨迹级指标防「碰巧答对」</li>
+            </ul>
+            <div class="ans">
+              <h3>参考答案</h3>
+              <p>
+                这题先对齐概念：基准效度。固定工具模拟器与环境种子；禁止隐性联网泄露。含对抗与长尾；公开集与私有保留集分离。进一步说，报告步数、成本、延迟，不只准确率。同时，防止训练污染：定期换题；轨迹级指标防「碰巧答对」。
+              </p>
+              <p>
+                别只背名词：要讲清「基准效度」背后的机制、它解决什么问题、以及什么条件下会失效。难点在
+                tradeoff：更强能力、更长上下文或更严对齐，通常换来成本、延迟或拒答变多；把适用边界讲清比堆术语更重要。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <footer>
+        共 100 题 · 点击题干展开考察点与答题要点 · 2026-10-15 · 互补于「AI Agent 应用 · 面试 100
+        题」
+      </footer>
+    </div>
+    <script>
+      ;(function () {
+        var all = function () {
+          return document.querySelectorAll('details.q')
+        }
+        document.getElementById('btn-expand').addEventListener('click', function () {
+          all().forEach(function (d) {
+            d.open = true
+          })
+        })
+        document.getElementById('btn-collapse').addEventListener('click', function () {
+          all().forEach(function (d) {
+            d.open = false
+          })
+        })
+      })()
+    </script>
+  </body>
+</html>

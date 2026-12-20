@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+# Migrated learning HTML/CSS — keep upstream formatting
+public/interview/
+public/assets/site-theme.css
+public/assets/guide-theme.css

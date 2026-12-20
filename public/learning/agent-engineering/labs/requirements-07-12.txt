@@ -1,0 +1,2 @@
+# Python 3.11+ standard library only for step07.py through step12.py.
+# Optional real browser adapter: requirements-11-browser.txt

@@ -1,0 +1,88 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT ENGINEERING · LEARNING DESIGN",
+  "caption": "教学参考设计 · 12 个独立实验的集成蓝图，不代表已部署平台",
+  "type": "flowchart",
+  "title": "审批必须绑定具体动作",
+  "subtitle": "SQLite 事务只覆盖练习账本，不保证外部支付恰好一次",
+  "nodes": [
+    {
+      "id": "intent",
+      "label": "冻结操作意图",
+      "row": 0,
+      "col": 1,
+      "sub": "参数哈希 / 版本"
+    },
+    {
+      "id": "pending",
+      "label": "持久化等待",
+      "row": 1,
+      "col": 1,
+      "kind": "store"
+    },
+    {
+      "id": "check",
+      "label": "批准仍有效？",
+      "row": 2,
+      "col": 1,
+      "shape": "decision",
+      "kind": "security"
+    },
+    {
+      "id": "reject",
+      "label": "拒绝或过期",
+      "row": 2,
+      "col": 0,
+      "shape": "terminal"
+    },
+    {
+      "id": "claim",
+      "label": "事务内领取",
+      "row": 3,
+      "col": 1,
+      "focal": true
+    },
+    {
+      "id": "exists",
+      "label": "已经提交？",
+      "row": 4,
+      "col": 1,
+      "shape": "decision"
+    },
+    {
+      "id": "return",
+      "label": "返回原结果",
+      "row": 4,
+      "col": 2,
+      "shape": "terminal"
+    },
+    {
+      "id": "ledger",
+      "label": "写模拟账本",
+      "row": 5,
+      "col": 1,
+      "kind": "store"
+    },
+    {
+      "id": "done",
+      "label": "持久化完成",
+      "row": 6,
+      "col": 1,
+      "shape": "terminal"
+    }
+  ],
+  "edges": [
+    ["intent", "pending", "先保存"],
+    ["pending", "check", "重启后审批"],
+    ["check", "reject", "否"],
+    ["check", "claim", "是", "primary"],
+    ["claim", "exists", "检查幂等"],
+    ["exists", "return", "是"],
+    ["exists", "ledger", "否", "primary"],
+    ["ledger", "done", "同一事务"]
+  ]
+}

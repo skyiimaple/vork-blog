@@ -1,0 +1,28 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "flowchart",
+  "dir": "TB",
+  "title": "模型训练与微调平台 · 数据流",
+  "subtitle": "失败实验仍保存配置和日志；注册不等于生产发布，灰度/安全门禁另行执行。",
+  "nodes": [
+    { "id": "a", "label": "标注数据", "row": 0, "col": 1, "shape": "io" },
+    { "id": "b", "label": "去重拆分", "row": 1, "col": 1 },
+    { "id": "c", "label": "适配训练", "row": 2, "col": 1 },
+    { "id": "d", "label": "评测通过？", "row": 3, "col": 1, "shape": "decision", "focal": true },
+    { "id": "e", "label": "注册候选", "row": 4, "col": 1, "shape": "terminal" },
+    { "id": "f", "label": "退回分析", "row": 3, "col": 0, "kind": "muted", "shape": "terminal" }
+  ],
+  "edges": [
+    ["a", "b", "", "primary"],
+    ["b", "c", "", "primary"],
+    ["c", "d", "", "primary"],
+    ["d", "e", "是", "primary"],
+    ["d", "f", "否"]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "architecture",
+  "title": "Agent 学习路线",
+  "subtitle": "先完成一个可验证闭环，再扩展相邻场景",
+  "nodes": [
+    {
+      "id": "a",
+      "label": "基础原理",
+      "sub": "11 主题 · 100 场景题",
+      "row": 0,
+      "col": 0,
+      "focal": true
+    },
+    { "id": "b", "label": "项目实践", "sub": "两大设施 · 九类选题", "row": 0, "col": 1 },
+    { "id": "c", "label": "真实叙事", "sub": "证据与贡献", "row": 0, "col": 2 },
+    { "id": "d", "label": "模拟面试", "sub": "故障定位与追问", "row": 1, "col": 2 },
+    { "id": "e", "label": "迁移应用", "sub": "WorkBuddy 对照", "row": 1, "col": 1 }
+  ],
+  "edges": [
+    ["a", "b", "实验", "primary"],
+    ["b", "c", "产物", "primary"],
+    ["c", "d", "讲清", "primary"],
+    ["d", "e", "迁移", "primary"]
+  ]
+}

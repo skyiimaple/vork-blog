@@ -1,0 +1,28 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "flowchart",
+  "dir": "TB",
+  "title": "商品自进化交易系统 · 数据流",
+  "subtitle": "候选绑定商品版本；库存冲突重查而非让模型猜，实验异常立即回滚。",
+  "nodes": [
+    { "id": "a", "label": "商品反馈", "row": 0, "col": 1, "shape": "io" },
+    { "id": "b", "label": "分析问题", "row": 1, "col": 1 },
+    { "id": "c", "label": "提出候选", "row": 2, "col": 1 },
+    { "id": "d", "label": "批准实验？", "row": 3, "col": 1, "shape": "decision", "focal": true },
+    { "id": "e", "label": "灰度模拟", "row": 4, "col": 1, "shape": "terminal" },
+    { "id": "f", "label": "保持原版", "row": 3, "col": 0, "kind": "muted", "shape": "terminal" }
+  ],
+  "edges": [
+    ["a", "b", "", "primary"],
+    ["b", "c", "", "primary"],
+    ["c", "d", "", "primary"],
+    ["d", "e", "是", "primary"],
+    ["d", "f", "否"]
+  ]
+}

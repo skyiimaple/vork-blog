@@ -1,0 +1,28 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "flowchart",
+  "dir": "TB",
+  "title": "AI 数据中台 · 数据流",
+  "subtitle": "坏行进入隔离区，不阻塞所有正常批次；重放以 event_id 去重。",
+  "nodes": [
+    { "id": "a", "label": "变更事件", "row": 0, "col": 1, "shape": "io" },
+    { "id": "b", "label": "原始落地", "row": 1, "col": 1 },
+    { "id": "c", "label": "清洗去重", "row": 2, "col": 1 },
+    { "id": "d", "label": "质量通过？", "row": 3, "col": 1, "shape": "decision", "focal": true },
+    { "id": "e", "label": "发布索引", "row": 4, "col": 1, "shape": "terminal" },
+    { "id": "f", "label": "隔离审议", "row": 3, "col": 0, "kind": "muted", "shape": "terminal" }
+  ],
+  "edges": [
+    ["a", "b", "", "primary"],
+    ["b", "c", "", "primary"],
+    ["c", "d", "", "primary"],
+    ["d", "e", "是", "primary"],
+    ["d", "f", "否"]
+  ]
+}

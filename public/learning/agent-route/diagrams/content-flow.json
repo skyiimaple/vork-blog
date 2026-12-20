@@ -1,0 +1,28 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "flowchart",
+  "dir": "TB",
+  "title": "自媒体运营 Agent · 数据流",
+  "subtitle": "发布意图绑定草稿版本；修改后原审批失效，重复执行只能发布一次。",
+  "nodes": [
+    { "id": "a", "label": "选题需求", "row": 0, "col": 1, "shape": "io" },
+    { "id": "b", "label": "证据收集", "row": 1, "col": 1 },
+    { "id": "c", "label": "生成草稿", "row": 2, "col": 1 },
+    { "id": "d", "label": "审核通过？", "row": 3, "col": 1, "shape": "decision", "focal": true },
+    { "id": "e", "label": "模拟发布", "row": 4, "col": 1, "shape": "terminal" },
+    { "id": "f", "label": "退回编辑", "row": 3, "col": 0, "kind": "muted", "shape": "terminal" }
+  ],
+  "edges": [
+    ["a", "b", "", "primary"],
+    ["b", "c", "", "primary"],
+    ["c", "d", "", "primary"],
+    ["d", "e", "是", "primary"],
+    ["d", "f", "否"]
+  ]
+}

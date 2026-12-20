@@ -1,0 +1,98 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { VButton, VIcon, VInput } from 'vork-ui'
+import { projectCategories, projects } from '../data/projects'
+
+const search = ref('')
+const collectionCategory = ref('全部')
+
+const filteredProjects = computed(() =>
+  projects.filter(
+    (p) =>
+      (collectionCategory.value === '全部' || p.category === collectionCategory.value) &&
+      `${p.name} ${p.description} ${p.category}`
+        .toLowerCase()
+        .includes(search.value.trim().toLowerCase()),
+  ),
+)
+
+function resetFilters() {
+  search.value = ''
+  collectionCategory.value = '全部'
+}
+
+function formatAdded(date: string) {
+  return date.replace(/-/g, '.').slice(0, 10)
+}
+</script>
+
+<template>
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <span class="page-eyebrow">OPEN SOURCE BOOKMARKS</span>
+        <h1>开源书签（原「开源发现」）</h1>
+        <p>
+          日常研究与架构参考时收藏的第三方 GitHub 优秀项目；我自己的工程代表作请查看
+          <router-link to="/works" class="inline-accent-link">作品页面 →</router-link>
+        </p>
+      </div>
+      <router-link to="/works" class="stream-link">查看我的代表作品 →</router-link>
+    </header>
+
+    <div class="collection-toolbar">
+      <div class="filter-tabs" aria-label="项目分类">
+        <v-button
+          v-for="item in projectCategories"
+          :key="item"
+          variant="ghost"
+          :class="{ active: collectionCategory === item }"
+          @click="collectionCategory = item"
+        >
+          {{ item }}
+        </v-button>
+      </div>
+      <label class="search-field">
+        <v-input
+          v-model="search"
+          size="sm"
+          prefix-icon="search"
+          aria-label="搜索开源项目"
+          placeholder="搜索项目或方向"
+          clearable
+        />
+      </label>
+    </div>
+
+    <div v-if="filteredProjects.length" class="project-grid">
+      <a
+        v-for="project in filteredProjects"
+        :key="project.name"
+        class="project-card"
+        :href="project.url"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <div class="project-top">
+          <span class="project-avatar">{{ project.initial }}</span>
+          <v-icon name="github" :size="17" />
+        </div>
+        <h2>{{ project.name }}</h2>
+        <p>{{ project.description }}</p>
+        <div class="project-bottom">
+          <span class="case-badge">{{ project.category }}</span>
+          <span>{{ formatAdded(project.added) }} 收录</span>
+        </div>
+      </a>
+    </div>
+
+    <div v-else class="empty-state">
+      <v-icon name="sliders-horizontal" :size="25" />
+      <h2>这个方向还没有匹配的项目</h2>
+      <p>试试其他关键词或分类。</p>
+      <v-button variant="outline" @click="resetFilters">查看全部</v-button>
+    </div>
+
+    <p class="collection-footnote">项目卡片会在新窗口打开原仓库。</p>
+  </div>
+</template>

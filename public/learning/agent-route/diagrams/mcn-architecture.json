@@ -1,0 +1,75 @@
+{
+  "lang": "zh-CN",
+  "fonts": "system",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "eyebrow": "AGENT LEARNING · REFERENCE DESIGN",
+  "caption": "学习参考方案 · 合成数据起步 · 非已部署系统",
+  "type": "architecture",
+  "title": "MCN 与 Agent 集群 · 架构",
+  "subtitle": "分配独立内容任务并合并验收，验证多 Agent 是否真的优于单 Agent。",
+  "nodes": [
+    {
+      "id": "n0",
+      "label": "任务入口",
+      "sub": "批次/预算",
+      "row": 0,
+      "col": 0,
+      "focal": false,
+      "kind": "input"
+    },
+    {
+      "id": "n1",
+      "label": "调度服务",
+      "sub": "租约与配额",
+      "row": 0,
+      "col": 1,
+      "focal": true,
+      "kind": "backend"
+    },
+    {
+      "id": "n2",
+      "label": "任务队列",
+      "sub": "至少一次投递",
+      "row": 0,
+      "col": 2,
+      "focal": false,
+      "kind": "backend"
+    },
+    {
+      "id": "n3",
+      "label": "状态数据库",
+      "sub": "任务状态",
+      "row": 1,
+      "col": 0,
+      "focal": false,
+      "kind": "store"
+    },
+    {
+      "id": "n4",
+      "label": "Agent worker",
+      "sub": "隔离执行",
+      "row": 1,
+      "col": 1,
+      "focal": false,
+      "kind": "store"
+    },
+    {
+      "id": "n5",
+      "label": "产物对象库",
+      "sub": "版本/校验",
+      "row": 1,
+      "col": 2,
+      "focal": false,
+      "kind": "store"
+    }
+  ],
+  "edges": [
+    ["n0", "n1", "请求", "primary"],
+    ["n1", "n2", "协作", "primary"],
+    ["n1", "n3", "读写"],
+    ["n2", "n4", "调用"],
+    ["n4", "n5", "产物"]
+  ]
+}

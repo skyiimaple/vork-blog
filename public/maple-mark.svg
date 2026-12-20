@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Maple's Blog 品牌标识</title>
+  <defs>
+    <linearGradient id="maple-badge-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="maple-leaf-right" x1="32" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF7ED" />
+      <stop offset="100%" stop-color="#FED7AA" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#maple-badge-bg)" />
+  <rect
+    x="2.75"
+    y="2.75"
+    width="58.5"
+    height="58.5"
+    rx="15.25"
+    stroke="#FFFFFF"
+    stroke-opacity="0.22"
+    stroke-width="1.5"
+  />
+  <path
+    d="M32 12L26.5 22.5L21 20L23.5 27.5L13 26.5L18.5 33.5L14 36.5L24 41.5L22.5 45L30.8 43.8V52H32V12Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M32 12L37.5 22.5L43 20L40.5 27.5L51 26.5L45.5 33.5L50 36.5L40 41.5L41.5 45L33.2 43.8V52H32V12Z"
+    fill="url(#maple-leaf-right)"
+  />
+  <path d="M32 13V45" stroke="#EA580C" stroke-opacity="0.18" stroke-width="0.9" />
+</svg>
