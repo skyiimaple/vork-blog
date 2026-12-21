@@ -24,14 +24,14 @@ async function mountRail() {
   await router.isReady()
   wrapper = mount(EngineerRail, { global: { plugins: [router] } })
   await flushPromises()
-  return wrapper
+  return { rail: wrapper, router }
 }
 
 it('shows a copyable email and icon links on the engineer rail', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   vi.stubGlobal('navigator', { clipboard: { writeText } })
 
-  const rail = await mountRail()
+  const { rail, router } = await mountRail()
 
   expect(rail.get('.dossier-name').text()).toBe('Maple')
   expect(rail.get('.dossier-email').text()).toBe('skyiimaple@gmail.com')
@@ -41,7 +41,12 @@ it('shows a copyable email and icon links on the engineer rail', async () => {
   expect(rail.text()).toContain('全栈工程师 · AI Agent')
   expect(rail.text()).toContain('139+')
   expect(rail.text()).toContain('12 步')
-  expect(rail.text()).toContain('阅读完整履历与项目拆解')
+  expect(rail.text()).not.toContain('阅读完整履历与项目拆解')
+  expect(rail.find('.dossier-primary-cta').exists()).toBe(false)
+  expect(rail.get('.dossier-card-hit').attributes('href')).toBe('/about')
+  expect(rail.get('.dossier-card-hit').attributes('aria-label')).toBe(
+    '查看 Maple 的关于页与完整履历',
+  )
   expect(rail.find('.metric-cell a').exists()).toBe(false)
   expect(rail.find('.stack-pill a').exists()).toBe(false)
   expect(rail.find('a[href="https://svg.vorkweb.cn/"]').exists()).toBe(false)
@@ -53,4 +58,9 @@ it('shows a copyable email and icon links on the engineer rail', async () => {
   await rail.get('.dossier-email').trigger('click')
   await flushPromises()
   expect(writeText).toHaveBeenCalledWith('skyiimaple@gmail.com')
+  expect(router.currentRoute.value.path).toBe('/')
+
+  await rail.get('.dossier-card-hit').trigger('click')
+  await flushPromises()
+  expect(router.currentRoute.value.path).toBe('/about')
 })

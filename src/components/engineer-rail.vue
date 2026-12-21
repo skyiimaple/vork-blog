@@ -21,7 +21,12 @@ async function copyEmail() {
 
 <template>
   <aside class="dossier-rail" aria-label="工程师名片与履历摘要">
-    <div class="dossier-card">
+    <div class="dossier-card dossier-card-linked">
+      <router-link
+        to="/about"
+        class="dossier-card-hit"
+        aria-label="查看 Maple 的关于页与完整履历"
+      />
       <div class="dossier-identity">
         <img
           class="dossier-avatar"
@@ -68,34 +73,29 @@ async function copyEmail() {
         </div>
       </div>
 
-      <div class="dossier-actions">
-        <router-link to="/about" class="dossier-primary-cta">
-          阅读完整履历与项目拆解 →
-        </router-link>
-        <div class="dossier-icon-row">
-          <a
-            :href="siteConfig.githubUrl"
-            target="_blank"
-            rel="noreferrer"
-            class="dossier-icon-btn"
-            title="GitHub"
-            aria-label="GitHub"
-            data-tooltip="GitHub"
-          >
-            <v-icon name="github" :size="17" />
-          </a>
-          <a
-            :href="siteConfig.toolboxUrl"
-            target="_blank"
-            rel="noreferrer"
-            class="dossier-icon-btn"
-            title="工具箱"
-            aria-label="工具箱"
-            data-tooltip="工具箱"
-          >
-            <v-icon name="toolbox" :size="17" />
-          </a>
-        </div>
+      <div class="dossier-icon-row">
+        <a
+          :href="siteConfig.githubUrl"
+          target="_blank"
+          rel="noreferrer"
+          class="dossier-icon-btn"
+          title="GitHub"
+          aria-label="GitHub"
+          data-tooltip="GitHub"
+        >
+          <v-icon name="github" :size="17" />
+        </a>
+        <a
+          :href="siteConfig.toolboxUrl"
+          target="_blank"
+          rel="noreferrer"
+          class="dossier-icon-btn"
+          title="工具箱"
+          aria-label="工具箱"
+          data-tooltip="工具箱"
+        >
+          <v-icon name="toolbox" :size="17" />
+        </a>
       </div>
     </div>
   </aside>

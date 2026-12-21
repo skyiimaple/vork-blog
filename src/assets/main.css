@@ -733,6 +733,34 @@ main.shell {
   box-shadow: var(--vk-shadow-xs);
 }
 
+.dossier-card-linked {
+  position: relative;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.dossier-card-linked:hover {
+  border-color: var(--vk-border-strong);
+}
+
+.dossier-card-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.dossier-card-linked:has(.dossier-card-hit:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.dossier-card-hit:focus {
+  outline: none;
+}
+
 .dossier-identity {
   display: flex;
   align-items: center;
@@ -760,6 +788,7 @@ main.shell {
 
 .dossier-email {
   position: relative;
+  z-index: 2;
   display: inline-block;
   max-width: 100%;
   margin: 0;
@@ -906,13 +935,6 @@ main.shell {
   color: var(--muted);
 }
 
-.dossier-actions {
-  margin-top: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .dossier-primary-cta {
   display: inline-flex;
   align-items: center;
@@ -961,12 +983,9 @@ main.shell {
   margin-top: 14px;
 }
 
-.dossier-actions .dossier-icon-row {
-  margin-top: 0;
-}
-
 .dossier-icon-btn {
   position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 36px;
@@ -2146,7 +2165,8 @@ main.shell {
 @media print {
   .site-header,
   .site-footer,
-  .dossier-actions,
+  .dossier-card-hit,
+  .dossier-icon-row,
   .api-banner {
     display: none !important;
   }

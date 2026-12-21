@@ -39,4 +39,6 @@ it('keeps a compact about rail with GitHub and toolbox icons', async () => {
   expect(rail.find('a[href^="mailto:"]').exists()).toBe(false)
   expect(rail.get('a[href="https://github.com/skyiimaple"]').attributes('title')).toBe('GitHub')
   expect(rail.get('a[href="https://tools.vorkweb.cn/"]').attributes('title')).toBe('工具箱')
+  expect(rail.find('.dossier-card-hit').exists()).toBe(false)
+  expect(rail.find('.dossier-card-linked').exists()).toBe(false)
 })
