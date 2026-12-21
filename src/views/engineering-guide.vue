@@ -60,7 +60,7 @@ watch(
     } finally {
       if (active) {
         loading.value = false
-        document.title = `${chapter.value?.title || '资料不存在'} · ${siteConfig.title}`
+        document.title = `${failed.value ? '教程载入失败' : chapter.value?.title || '资料不存在'} · ${siteConfig.title}`
       }
     }
   },

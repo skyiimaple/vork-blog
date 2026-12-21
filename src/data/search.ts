@@ -29,6 +29,14 @@ export function buildSearchEntries(posts: BlogPost[]): SearchEntry[] {
   )
 
   return [
+    {
+      id: 'library',
+      title: '资料库',
+      description: '浏览已公开的学习资料、面试手册、图示与附件。',
+      group: '学习' as const,
+      href: '/library',
+      content: '资料库 文件 公开 教程 面试',
+    },
     ...engineeringChapters
       .filter((chapter) => chapter.kind === '文章')
       .map((chapter) => ({
@@ -45,7 +53,7 @@ export function buildSearchEntries(posts: BlogPost[]): SearchEntry[] {
       description: post.summary,
       group: '文章' as const,
       href: `/posts/${post.slug}`,
-      content: `${post.body} ${post.category} ${post.tags.join(' ')}`,
+      content: `${post.summary} ${post.category} ${post.tags.join(' ')} ${post.contentType}`,
     })),
     ...works.map((work) => ({
       id: `work-${work.id}`,

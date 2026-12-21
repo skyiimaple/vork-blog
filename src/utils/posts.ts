@@ -2,8 +2,11 @@ import DOMPurify from 'dompurify'
 import hljs from 'highlight.js/lib/common'
 import { Marked } from 'marked'
 import { parse } from 'yaml'
+import type { BlogContentType, BlogPostSource, BlogPostStatus } from '@/api/blog-types'
+import { rewriteLibraryHtml } from '@/utils/library-links'
 
 export interface BlogPost {
+  id: number
   slug: string
   title: string
   date: string
@@ -12,6 +15,11 @@ export interface BlogPost {
   summary: string
   body: string
   author: string
+  status: BlogPostStatus
+  source: BlogPostSource
+  sourceUrls: string[]
+  contentType: BlogContentType
+  featured: boolean
 }
 
 export type RenderedSegment = { kind: 'html'; html: string } | { kind: 'svg'; code: string }
@@ -50,6 +58,12 @@ export function parsePost(slug: string, source: string): BlogPost {
     tags: data.tags as string[],
     body: match[2],
     author: 'Maple',
+    id: 0,
+    status: 'PUBLISHED',
+    source: 'MANUAL',
+    sourceUrls: [],
+    contentType: 'DEEP_DIVE',
+    featured: false,
   }
 }
 
@@ -142,11 +156,11 @@ export function renderPost(body: string): RenderedPost {
     const doc = new DOMParser().parseFromString(sanitized, 'text/html')
     for (const image of doc.querySelectorAll('img[src]')) {
       const source = image.getAttribute('src')!
-      if (source.startsWith('/') && !source.startsWith('//')) {
+      if (source.startsWith('/') && !source.startsWith('//') && !source.startsWith('/api/')) {
         image.setAttribute('src', `${import.meta.env.BASE_URL}${source.slice(1)}`)
       }
     }
-    return doc.body.innerHTML
+    return rewriteLibraryHtml(doc.body.innerHTML)
   }
 
   const rawChunks = splitSvgDirectives(body)

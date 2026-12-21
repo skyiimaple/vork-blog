@@ -41,6 +41,16 @@ describe('articles', () => {
     expect(rendered.html).toContain('data-copy-code=')
   })
 
+  it('rewrites site-absolute learning and image links to the file library', () => {
+    const rendered = renderPost(
+      '![路线](/learning/agent-route/diagrams/roadmap.svg)\n\n[打开](/learning/agent-route/diagrams/roadmap.html)\n\n![配图](/images/jev/start.png)',
+    )
+    expect(rendered.html).toContain('/api/v1/library/learning/agent-route/diagrams/roadmap.svg')
+    expect(rendered.html).toContain('/library/p/learning/agent-route/diagrams/roadmap.html')
+    expect(rendered.html).toContain('/api/v1/library/images/jev/start.png')
+    expect(rendered.html).not.toContain('src="/learning/')
+  })
+
   it('rejects missing metadata and impossible dates', () => {
     expect(() => parsePost('bad', 'text')).toThrow()
     expect(() => parsePost('bad', source.replace('2026-10-08', '2026-02-30'))).toThrow()

@@ -1,19 +1,20 @@
-import { collectPages, unwrap, type Envelope, type Page } from './response'
+import { requestBlog, toQuery } from './client'
+import type { Page } from './response'
+import {
+  isContentType,
+  isPostSource,
+  type ApiPostDetail,
+  type ApiPostSummary,
+  type BlogCategory,
+  type PostListQuery,
+} from './blog-types'
 import type { BlogPost } from '@/utils/posts'
 
-export interface ApiPost {
-  slug: string
-  title: string
-  summary: string
-  bodyMarkdown: string
-  category: string
-  tags: string[]
-  publishedAt: string | null
-  createdAt: string
-  authorName: string
-}
+export type { BlogCategory, BlogContentType, BlogPostSource, PostListQuery } from './blog-types'
+export { PostNotFoundError } from './client'
 
 export function formatShanghai(value: string): string {
+  const normalized = value.includes('T') ? value : value.replace(' ', 'T').replace(/\+00$/, 'Z')
   return new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Shanghai',
     year: 'numeric',
@@ -23,46 +24,68 @@ export function formatShanghai(value: string): string {
     minute: '2-digit',
     second: '2-digit',
     hourCycle: 'h23',
-  }).format(new Date(value))
+  }).format(new Date(normalized))
 }
 
-export function mapPost(post: ApiPost): BlogPost {
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : []
+}
+
+export function mapPost(
+  post: Partial<ApiPostDetail> & Pick<ApiPostSummary, 'slug' | 'title' | 'summary' | 'category'>,
+): BlogPost {
+  const published = post.publishedAt ?? post.createdAt ?? ''
   return {
+    id: Number(post.id) || 0,
     slug: post.slug,
     title: post.title,
     summary: post.summary,
-    body: post.bodyMarkdown,
+    body: 'bodyMarkdown' in post && typeof post.bodyMarkdown === 'string' ? post.bodyMarkdown : '',
     category: post.category,
-    tags: post.tags,
-    date: formatShanghai(post.publishedAt ?? post.createdAt),
-    author: post.authorName,
+    tags: asStringArray(post.tags),
+    date: published ? formatShanghai(published) : '',
+    author: post.authorName ?? '',
+    status: post.status === 'DRAFT' ? 'DRAFT' : 'PUBLISHED',
+    source: isPostSource(post.source) ? post.source : 'MANUAL',
+    sourceUrls: asStringArray(post.sourceUrls),
+    contentType: isContentType(post.contentType) ? post.contentType : 'DEEP_DIVE',
+    featured: Boolean(post.featured),
   }
 }
 
-export async function fetchPublishedPosts(): Promise<BlogPost[]> {
-  const base = (import.meta.env.VITE_BLOG_API_BASE ?? '').replace(/\/$/, '')
-  const posts = await collectPages<ApiPost>(async (pageIndex, pageSize) => {
-    const path = `/api/v1/posts?pageIndex=${pageIndex}&pageSize=${pageSize}`
-    // The same-origin gateway serves the same API when the API subdomain is unreachable.
-    const targets =
-      base && base !== window.location.origin ? [`${base}${path}`, path] : [`${base}${path}`]
-    let response: Response | undefined
-    for (const [index, target] of targets.entries()) {
-      try {
-        response = await fetch(target, { signal: AbortSignal.timeout(8000) })
-        break
-      } catch (reason) {
-        if (index < targets.length - 1) continue
-        const name = reason && typeof reason === 'object' && 'name' in reason ? reason.name : ''
-        if (name === 'TimeoutError') throw new Error('文章加载超时，请稍后重试。')
-        if (name === 'AbortError') throw new Error('文章加载已取消，请重试。')
-        throw new Error('暂时无法连接文章服务，请检查网络后重试。')
-      }
-    }
-    if (!response) throw new Error('暂时无法连接文章服务，请稍后重试。')
-    const result = (await response.json()) as Envelope<Page<ApiPost>>
-    if (!response.ok) throw new Error(result.message || '文章暂时加载不到。博客接口返回了错误。')
-    return unwrap(result)
-  })
-  return posts.map(mapPost)
+export function normalizeListQuery(
+  query: PostListQuery = {},
+): Required<Pick<PostListQuery, 'pageIndex' | 'pageSize'>> & PostListQuery {
+  const pageIndex = Math.max(1, Number(query.pageIndex) || 1)
+  const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 12))
+  return { ...query, pageIndex, pageSize }
+}
+
+export async function fetchPosts(query: PostListQuery = {}): Promise<Page<BlogPost>> {
+  const normalized = normalizeListQuery(query)
+  const page = await requestBlog<Page<ApiPostSummary>>(`/api/v1/posts${toQuery(normalized)}`)
+  if (!Array.isArray(page.list) || page.pageIndex !== normalized.pageIndex || page.pageSize <= 0) {
+    throw new Error('列表分页响应无效')
+  }
+  return {
+    list: page.list.map(mapPost),
+    pageIndex: page.pageIndex,
+    pageSize: page.pageSize,
+    total: Number(page.total) || 0,
+  }
+}
+
+export async function fetchPost(slug: string): Promise<BlogPost> {
+  const detail = await requestBlog<ApiPostDetail>(
+    `/api/v1/posts/${encodeURIComponent(slug)}`,
+    '文章不存在',
+  )
+  return mapPost(detail)
+}
+
+export async function fetchCategories(): Promise<BlogCategory[]> {
+  const categories = await requestBlog<BlogCategory[]>('/api/v1/categories')
+  return Array.isArray(categories) ? categories.filter((item) => item.enabled !== false) : []
 }

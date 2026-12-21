@@ -59,32 +59,6 @@ export const topics: Topic[] = [
     ],
   },
   {
-    slug: 'vork',
-    title: 'Vork Bot 项目实践',
-    category: '项目复盘',
-    description: '串起项目架构、真实故障与工程取舍，整理能说清的实践经验。',
-    tags: ['架构设计', '故障复盘'],
-    icon: 'code',
-    resources: [
-      {
-        title: 'Vork Bot 完整开发报告与面试手册',
-        icon: 'notebook',
-        description: '架构、链路与可展开的面试材料',
-        href: '/learn/docs/vork-report',
-        kind: '学习资料',
-        route: true,
-      },
-      {
-        title: 'Agents SDK 替换前后优化对比',
-        icon: 'compare',
-        description: '迁移动机、边界与结果对照',
-        href: '/learn/docs/vork-sdk-migration',
-        kind: '学习资料',
-        route: true,
-      },
-    ],
-  },
-  {
     slug: 'tools',
     title: 'AI 编程工具观察',
     category: '开发工具',
