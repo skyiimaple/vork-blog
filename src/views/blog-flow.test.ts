@@ -123,12 +123,9 @@ it('renders the homepage with live posts, works, and dossier rail', async () => 
   expect(wrapper.text()).not.toContain('面试官快速入口')
   expect(wrapper.text()).not.toContain('复制邮箱')
   expect(wrapper.find('.dossier-rail a[href="https://svg.vorkweb.cn/"]').exists()).toBe(false)
-  expect(
-    wrapper.get('.dossier-rail a[href="https://github.com/skyiimaple"]').attributes('title'),
-  ).toBe('GitHub')
-  expect(wrapper.get('.dossier-rail a[href="https://tools.vorkweb.cn/"]').attributes('title')).toBe(
-    '工具箱',
-  )
+  expect(wrapper.find('.dossier-rail .dossier-icon-row').exists()).toBe(false)
+  expect(wrapper.find('.dossier-rail a[href="https://github.com/skyiimaple"]').exists()).toBe(false)
+  expect(wrapper.find('.dossier-rail a[href="https://tools.vorkweb.cn/"]').exists()).toBe(false)
 })
 
 it('renders works showcase and filters by category', async () => {

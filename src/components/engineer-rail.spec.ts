@@ -27,7 +27,7 @@ async function mountRail() {
   return { rail: wrapper, router }
 }
 
-it('shows a copyable email and icon links on the engineer rail', async () => {
+it('shows a copyable email on the engineer rail without GitHub or toolbox icons', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   vi.stubGlobal('navigator', { clipboard: { writeText } })
 
@@ -52,8 +52,10 @@ it('shows a copyable email and icon links on the engineer rail', async () => {
   expect(rail.find('a[href="https://svg.vorkweb.cn/"]').exists()).toBe(false)
   expect(rail.text()).not.toContain('复制邮箱')
   expect(rail.text()).not.toContain('面试官快速入口')
-  expect(rail.get('a[href="https://github.com/skyiimaple"]').attributes('title')).toBe('GitHub')
-  expect(rail.get('a[href="https://tools.vorkweb.cn/"]').attributes('title')).toBe('工具箱')
+  expect(rail.find('.dossier-icon-row').exists()).toBe(false)
+  expect(rail.find('.dossier-icon-btn').exists()).toBe(false)
+  expect(rail.find('a[href="https://github.com/skyiimaple"]').exists()).toBe(false)
+  expect(rail.find('a[href="https://tools.vorkweb.cn/"]').exists()).toBe(false)
 
   await rail.get('.dossier-email').trigger('click')
   await flushPromises()

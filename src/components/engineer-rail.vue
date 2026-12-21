@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { VIcon, useToast } from 'vork-ui'
+import { useToast } from 'vork-ui'
 import { siteConfig } from '@/config'
 import { engineerMetrics, techStackGroups } from '@/data/works'
 
@@ -71,31 +71,6 @@ async function copyEmail() {
             <span v-for="item in group.items" :key="item" class="stack-pill">{{ item }}</span>
           </div>
         </div>
-      </div>
-
-      <div class="dossier-icon-row">
-        <a
-          :href="siteConfig.githubUrl"
-          target="_blank"
-          rel="noreferrer"
-          class="dossier-icon-btn"
-          title="GitHub"
-          aria-label="GitHub"
-          data-tooltip="GitHub"
-        >
-          <v-icon name="github" :size="17" />
-        </a>
-        <a
-          :href="siteConfig.toolboxUrl"
-          target="_blank"
-          rel="noreferrer"
-          class="dossier-icon-btn"
-          title="工具箱"
-          aria-label="工具箱"
-          data-tooltip="工具箱"
-        >
-          <v-icon name="toolbox" :size="17" />
-        </a>
       </div>
     </div>
   </aside>
