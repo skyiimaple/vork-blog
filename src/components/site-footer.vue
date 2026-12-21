@@ -17,6 +17,7 @@ import { siteConfig } from '@/config'
       <a v-if="siteConfig.toolboxUrl" :href="siteConfig.toolboxUrl" target="_blank" rel="noreferrer"
         >工具箱</a
       >
+      <a v-if="siteConfig.svgUrl" :href="siteConfig.svgUrl" target="_blank" rel="noreferrer">SVG</a>
     </nav>
     <span class="copyright">© {{ new Date().getFullYear() }} {{ siteConfig.author }}</span>
     <a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer"

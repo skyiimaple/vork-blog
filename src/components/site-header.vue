@@ -134,6 +134,16 @@ function go(path: string) {
         </a>
         <a
           class="icon-link"
+          :href="siteConfig.svgUrl"
+          aria-label="MotionSVG Studio"
+          title="MotionSVG Studio"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <v-icon name="sparkles" :size="17" />
+        </a>
+        <a
+          class="icon-link"
           :href="siteConfig.githubUrl"
           aria-label="Maple 的 GitHub"
           title="GitHub"

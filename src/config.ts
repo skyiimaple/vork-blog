@@ -12,4 +12,5 @@ export const siteConfig = {
   githubRepoUrl: 'https://github.com/skyiimaple',
   githubHandle: 'skyiimaple',
   toolboxUrl: 'https://tools.vorkweb.cn/',
+  svgUrl: 'https://svg.vorkweb.cn/',
 }

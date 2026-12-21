@@ -64,4 +64,14 @@ it('keeps the file library and learning topics out of public navigation', async 
   expect(header.text()).toContain('关于')
   expect(footer.find('a[href="/collection"]').text()).toBe('开源书签')
   expect(footer.find('a[href="/archives"]').exists()).toBe(true)
+  expect(footer.find('a[href="https://tools.vorkweb.cn/"]').text()).toBe('工具箱')
+  expect(footer.find('a[href="https://svg.vorkweb.cn/"]').text()).toBe('SVG')
+  expect(footer.find('a[href="https://svg.vorkweb.cn/"]').attributes('target')).toBe('_blank')
+  expect(header.find('a[href="https://tools.vorkweb.cn/"]').attributes('aria-label')).toBe(
+    "Maple's 工具箱",
+  )
+  expect(header.find('a[href="https://svg.vorkweb.cn/"]').attributes('aria-label')).toBe(
+    'MotionSVG Studio',
+  )
+  expect(header.find('a[href="https://svg.vorkweb.cn/"]').attributes('target')).toBe('_blank')
 })

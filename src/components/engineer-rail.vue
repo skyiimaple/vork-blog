@@ -70,6 +70,9 @@ async function copyEmail() {
           <a :href="siteConfig.toolboxUrl" target="_blank" rel="noreferrer" class="utility-btn">
             工具箱
           </a>
+          <a :href="siteConfig.svgUrl" target="_blank" rel="noreferrer" class="utility-btn">
+            SVG
+          </a>
           <v-button variant="outline" size="sm" class="utility-copy-btn" @click="copyEmail">
             复制邮箱
           </v-button>

@@ -877,7 +877,7 @@ main.shell {
 
 .utility-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -1298,8 +1298,8 @@ main.shell {
   width: 100%;
 }
 
-.about-utility-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.about-utility-links {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* Footer */
