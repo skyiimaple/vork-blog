@@ -1155,12 +1155,34 @@ main.shell {
   font-weight: 600;
 }
 
+.work-link-primary,
+.work-link-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .work-link-primary {
   color: var(--blue);
 }
 
 .work-link-ext {
   color: var(--ink);
+}
+
+.work-link-arrow {
+  display: inline-flex;
+  animation: work-arrow-nudge 1.2s ease-in-out infinite;
+}
+
+@keyframes work-arrow-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
 }
 
 /* Collection / Open Source Bookmarks */
