@@ -17,11 +17,23 @@ export class PostNotFoundError extends ApiError {
   }
 }
 
-function apiBase(): string {
+export class FileNotFoundError extends ApiError {
+  constructor(message = '文件不存在') {
+    super(message, 404)
+    this.name = 'FileNotFoundError'
+  }
+}
+
+export function apiBase(): string {
   return (import.meta.env.VITE_BLOG_API_BASE ?? '').replace(/\/$/, '')
 }
 
-function requestTargets(path: string): string[] {
+/** Absolute API origin used for framed HTML and media, so stored documents stay off the blog origin. */
+export function contentOrigin(): string {
+  return apiBase() || 'https://api.vorkweb.cn'
+}
+
+export function requestTargets(path: string): string[] {
   const base = apiBase()
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   if (base && origin && base !== origin) return [`${base}${path}`, path]

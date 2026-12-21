@@ -12,7 +12,7 @@ import { topics } from '../data/topics'
         <h1>系统学习专题与实战路线</h1>
         <p>按问题域组织的系统性材料：可运行实验代码、项目复盘手册与面试知识库。</p>
       </div>
-      <router-link class="stream-link" to="/collection">前往开源书签（原开源发现）→</router-link>
+      <router-link class="stream-link" to="/library">打开资料库 →</router-link>
     </header>
 
     <div class="learn-stack">

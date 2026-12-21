@@ -36,7 +36,7 @@ export const works: EngineeringWork[] = [
     stack: ['Vue 3', 'TypeScript', 'NestJS', 'Fastify', 'PostgreSQL', 'pnpm'],
     links: [
       { label: '系统专题 →', to: '/learn/vork' },
-      { label: 'GitHub 源码 ↗', href: 'https://github.com/skyiimaple/vork' },
+      { label: 'GitHub 源码 ↗', href: 'https://github.com/skyiimaple' },
     ],
   },
   {
@@ -54,7 +54,7 @@ export const works: EngineeringWork[] = [
     ],
     proof: 'Zero external UI/icon runtime dependencies · Warm Studio Light × Obsidian Dark',
     stack: ['Vue 3.5', 'Design Tokens', 'SVG Sanitizer', 'Vitest'],
-    links: [{ label: 'packages/ui ↗', href: 'https://github.com/skyiimaple/vork' }],
+    links: [{ label: 'vork-ui ↗', href: 'https://github.com/skyiimaple/vork-ui' }],
   },
   {
     id: 'agent-12-steps',

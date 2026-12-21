@@ -9,7 +9,7 @@ export const siteConfig = {
   email: 'maple@vorkweb.cn',
   mark: `${import.meta.env.BASE_URL}maple-mark.svg`,
   githubUrl: 'https://github.com/skyiimaple',
-  githubRepoUrl: 'https://github.com/skyiimaple/vork',
+  githubRepoUrl: 'https://github.com/skyiimaple',
   githubHandle: 'skyiimaple',
   toolboxUrl: 'https://tools.vorkweb.cn/',
 }

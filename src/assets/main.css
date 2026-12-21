@@ -1797,6 +1797,15 @@ main.shell {
   min-height: 320px;
 }
 
+.html-frame-open {
+  margin: 8px 12px 12px;
+  font-size: 12px;
+}
+
+.html-frame-open a {
+  color: var(--blue);
+}
+
 .article-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 205px;

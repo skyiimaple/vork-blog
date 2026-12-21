@@ -126,6 +126,10 @@ it('renders works showcase and filters by category', async () => {
   await libBtn!.trigger('click')
   expect(wrapper.findAll('.work-deep-card')).toHaveLength(1)
   expect(wrapper.text()).toContain('vork-ui 零依赖组件与动效图标库')
+  expect(wrapper.get('a[href="https://github.com/skyiimaple/vork-ui"]').attributes('href')).toBe(
+    'https://github.com/skyiimaple/vork-ui',
+  )
+  expect(wrapper.find('a[href="https://github.com/skyiimaple/vork"]').exists()).toBe(false)
 })
 
 it('searches articles and opens detail with a table of contents', async () => {
