@@ -19,27 +19,6 @@ export interface EngineeringWork {
 
 export const works: EngineeringWork[] = [
   {
-    id: 'vork-monorepo',
-    category: '全栈架构',
-    badge: 'Monorepo · 5 Apps / 7 Packages',
-    title: 'Vork 全栈工程平台与统一 AI 网关',
-    summary:
-      '使用 pnpm Monorepo 统一 Vue 3 网站群（博客/工具站/管理端）、NestJS + Fastify 后端 API、CLI 工具与 Taro 小程序；内置多协议 AI 网关与 SVG 动图资产库。',
-    metrics: ['5 Apps + 7 Packages', 'AES-256-GCM Key 加密', 'OpenAI / Anthropic / Gemini'],
-    bullets: [
-      '统一 AI 平台中心（/api/v1/ai/*）：支持多账号密钥加密存储、RPM/Token 限额预警与 SSE 流式调度',
-      '严格划分 @vork/core / @vork/browser / @vork/server 边界，避免前后端与 CLI 重复实现三套算法',
-      '建立 Playwright E2E + Vitest + 隔离 PostgreSQL 本地全链路验收脚本（pnpm verify:local）',
-    ],
-    proof:
-      'apps/api (NestJS) + apps/{blog,tool,admin} (Vue 3) + apps/cli + packages/{core,ui,server}',
-    stack: ['Vue 3', 'TypeScript', 'NestJS', 'Fastify', 'PostgreSQL', 'pnpm'],
-    links: [
-      { label: '系统专题 →', to: '/learn/vork' },
-      { label: 'GitHub 源码 ↗', href: 'https://github.com/skyiimaple' },
-    ],
-  },
-  {
     id: 'vork-ui',
     category: '组件库',
     badge: 'npm · 零第三方 UI 依赖',
@@ -87,11 +66,11 @@ export const works: EngineeringWork[] = [
     bullets: [
       'JSON / 编码 / 加密 / 正则等本地纯前端秒开执行，网络与 AI 工具平滑对接后台网关',
       '落地 Jev（Noul / Choice / Score）在线调试试炼场，支持可视化编辑与请求预览',
-      '通过 @vork/eat-what-core 抽离小程序与 Web 共享推荐逻辑，零代码重复',
+      '小程序与 Web 共用同一套推荐逻辑，避免两套实现',
     ],
     proof:
       'https://tools.vorkweb.cn/ · 92 client-first tools + Jev playground + PickOne mini-program',
-    stack: ['Vue 3', 'Taro', '@vork/core', 'Jev'],
+    stack: ['Vue 3', 'Taro', 'Jev'],
     links: [{ label: '体验在线工具箱 ↗', href: 'https://tools.vorkweb.cn/' }],
   },
 ]
@@ -99,7 +78,6 @@ export const works: EngineeringWork[] = [
 export const workCategories = ['全部', ...new Set(works.map((w) => w.category))]
 
 export const engineerMetrics = [
-  { value: '5 / 7', label: 'Monorepo 包' },
   { value: '139+', label: 'vork-ui SVG' },
   { value: '12 步', label: 'Agent 实验' },
 ]
@@ -115,7 +93,7 @@ export const techStackGroups = [
   },
   {
     label: 'AI Engineering',
-    items: ['Agent Harness', 'MCP', 'Multi-Model Gateway'],
+    items: ['Agent Harness', 'MCP', 'Eval Trace'],
   },
 ]
 
@@ -129,19 +107,10 @@ export const capabilityMatrix = [
     ],
   },
   {
-    title: '全栈与 Monorepo 基建',
-    items: [
-      'pnpm Monorepo（5 Apps + 7 Packages）跨端共享核心算法与类型契约',
-      'NestJS + Fastify + PostgreSQL 后端服务，RBAC 鉴权与统一 API 契约',
-      'AES-256-GCM 密钥存储、Nginx 反向代理与隔离数据库自动化验收',
-    ],
-  },
-  {
     title: 'AI Agent 工程落地',
     items: [
-      '统一多协议 AI 网关（OpenAI / Anthropic / Gemini）与 SSE 流式事件契约',
       'Agent 显式状态机、MCP 只读工具、Docker 沙箱与人工审批恢复',
-      '执行轨迹数据集（Trace Eval）与 Agents SDK 重构复盘经验',
+      '执行轨迹数据集（Trace Eval）与可回归评测',
     ],
   },
 ]
@@ -149,15 +118,13 @@ export const capabilityMatrix = [
 export const engineeringTimeline = [
   {
     period: '2026 — 至今',
-    title: 'Vork 全栈工程平台 · 独立作者与架构师',
-    description:
-      '主导搭建 pnpm Monorepo，统一博客、92 路由工具站、管理后台、CLI、Taro 小程序与 NestJS API；发布零依赖组件库 vork-ui 并落地统一 AI 网关。',
+    title: 'vork-ui 与公开站点',
+    description: '发布零依赖组件库 vork-ui，并维护本博客与在线工具站。',
   },
   {
     period: '2026.10',
-    title: 'Agent 工程师 12 步实战体系 & Vork Bot SDK 重构',
-    description:
-      '沉淀 12 个从状态机到沙箱评测的端到端实验，完成 Vork Bot 到统一 SDK 编排层的平滑迁移与 200 题知识库整理。',
+    title: 'Agent 工程师 12 步实战体系',
+    description: '沉淀 12 个从状态机到沙箱评测的端到端实验。',
   },
   {
     period: '过往工作经历',

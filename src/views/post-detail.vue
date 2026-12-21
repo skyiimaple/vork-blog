@@ -167,7 +167,7 @@ function sourceHost(url: string) {
             <img :src="siteConfig.mark" alt="" width="40" height="40" />
             <div>
               <strong>关于作者 {{ siteConfig.author }}</strong>
-              <p>{{ siteConfig.role }} · 维护 Vork Monorepo 与 vork-ui</p>
+              <p>{{ siteConfig.role }} · 维护 vork-ui</p>
             </div>
           </div>
           <div class="author-bridge-actions">

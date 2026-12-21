@@ -16,7 +16,7 @@ const selectedCategory = ref('全部')
 const categories = computed(() => ['全部', ...postStore.categoryNames])
 
 const featuredGuides = computed(() => {
-  const order = ['agent-engineering', 'vork', 'agent']
+  const order = ['agent-engineering', 'agent']
   return order
     .map((slug) => topics.find((t) => t.slug === slug))
     .filter((t): t is NonNullable<typeof t> => Boolean(t))

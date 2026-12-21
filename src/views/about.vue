@@ -31,8 +31,7 @@ async function copyEmail() {
           <span class="page-eyebrow">ABOUT &amp; RESUME · 个人履历</span>
           <h1>你好，我是 {{ siteConfig.author }}</h1>
           <p>
-            {{ siteConfig.role }}。擅长用系统化工程方法构建前端基础设施（Monorepo /
-            组件库）与可评测的 AI Agent 应用。
+            {{ siteConfig.role }}。擅长用系统化工程方法构建组件库与可评测的 AI Agent 应用。
           </p>
         </div>
       </header>

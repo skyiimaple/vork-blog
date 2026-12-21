@@ -110,7 +110,10 @@ it('renders Direction B homepage with featured essay, live posts, works, and dos
     '/posts/agent-engineering-12-steps',
   )
   expect(wrapper.text()).toContain('Jev 介绍与使用')
-  expect(wrapper.text()).toContain('Vork 全栈工程平台与统一 AI 网关')
+  expect(wrapper.text()).toContain('vork-ui 零依赖组件与动效图标库')
+  expect(wrapper.text()).not.toContain('Vork 全栈工程平台')
+  expect(wrapper.text()).not.toContain('Vork Bot')
+  expect(wrapper.text()).not.toContain('Vork Monorepo')
   expect(wrapper.get('.dossier-primary-cta').attributes('href')).toBe('/about')
 })
 
@@ -120,7 +123,7 @@ it('renders works showcase and filters by category', async () => {
   await router.isReady()
   wrapper = mount(Works, { global: { plugins: [createPinia(), router] } })
 
-  expect(wrapper.findAll('.work-deep-card')).toHaveLength(4)
+  expect(wrapper.findAll('.work-deep-card')).toHaveLength(3)
   const libBtn = wrapper.findAll('.filter-tabs button').find((b) => b.text() === '组件库')
   expect(libBtn).toBeTruthy()
   await libBtn!.trigger('click')
