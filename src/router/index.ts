@@ -2,15 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { siteConfig } from '../config'
 import { applyPageMeta } from '@/composables/use-page-meta'
 
-function libraryRedirect(prefix: string, pathMatch: unknown) {
-  const rest = Array.isArray(pathMatch)
-    ? pathMatch.join('/')
-    : typeof pathMatch === 'string'
-      ? pathMatch
-      : ''
-  return rest ? `/library/p/${prefix}/${rest}` : `/library?folder=${prefix}`
-}
-
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -28,11 +19,6 @@ export const router = createRouter({
       },
     },
     {
-      path: '/posts/agent-engineering-12-steps',
-      component: () => import('../views/engineering-guide.vue'),
-      meta: { title: 'Agent 工程师 12 步学习路线解读', readingShell: true },
-    },
-    {
       path: '/posts/:slug',
       component: () => import('../views/post-detail.vue'),
       meta: { readingShell: true },
@@ -48,59 +34,9 @@ export const router = createRouter({
       meta: { title: '专题', description: '系统学习专题与工程实践路线。' },
     },
     {
-      path: '/library',
-      component: () => import('../views/library.vue'),
-      meta: { title: '资料库', description: '浏览已公开的学习资料、面试手册、图示与附件。' },
-    },
-    {
-      path: '/library/files/:id',
-      component: () => import('../views/library-file.vue'),
-      meta: { title: '资料' },
-    },
-    {
-      path: '/library/p/:pathMatch(.*)*',
-      component: () => import('../views/library-file.vue'),
-      meta: { title: '资料' },
-    },
-    {
-      path: '/learning/:pathMatch(.*)*',
-      redirect: (to) => libraryRedirect('learning', to.params.pathMatch),
-    },
-    {
-      path: '/interview/:pathMatch(.*)*',
-      redirect: (to) => libraryRedirect('interview', to.params.pathMatch),
-    },
-    {
-      path: '/images/:pathMatch(.*)*',
-      redirect: (to) => libraryRedirect('images', to.params.pathMatch),
-    },
-    {
-      path: '/assets/:pathMatch(.*)*',
-      redirect: (to) => libraryRedirect('assets', to.params.pathMatch),
-    },
-    {
-      path: '/learn/docs/:doc',
-      component: () => import('../views/learn-doc.vue'),
-      meta: { title: '学习资料' },
-    },
-    {
       path: '/learn/ai-agent-app-from-zero',
       component: () => import('../views/ai-agent-application-guide.vue'),
       meta: { title: 'AI Agent 应用开发' },
-    },
-    {
-      path: '/learn/agent/guide',
-      redirect: '/learn/docs/ai-agent-guide',
-    },
-    {
-      path: '/learn/roadmap/:chapter',
-      component: () => import('../views/learning-path.vue'),
-      meta: { title: 'Agent 学习路线', readingShell: true },
-    },
-    {
-      path: '/learn/engineering/:chapter',
-      component: () => import('../views/engineering-guide.vue'),
-      meta: { title: 'Agent 工程师 12 步实战', readingShell: true },
     },
     {
       path: '/learn/:slug',
@@ -132,28 +68,13 @@ export const router = createRouter({
     },
   ],
   scrollBehavior(to, _from, saved) {
-    if (
-      (to.path.startsWith('/learn/roadmap/') ||
-        to.path.startsWith('/learn/engineering/') ||
-        to.path === '/posts/agent-engineering-12-steps') &&
-      to.hash
-    )
-      return false
     if (to.meta.readingShell && to.hash) return false
     return saved || (to.hash ? { el: to.hash, top: 90 } : { top: 0 })
   },
 })
 
 router.afterEach((to) => {
-  if (
-    to.path.startsWith('/learn/docs/') ||
-    to.path.startsWith('/learn/roadmap/') ||
-    to.path.startsWith('/learn/engineering/') ||
-    to.path.startsWith('/library/') ||
-    to.path === '/posts/agent-engineering-12-steps' ||
-    (to.path.startsWith('/posts/') && to.path !== '/posts')
-  )
-    return
+  if (to.path.startsWith('/posts/') && to.path !== '/posts') return
   applyPageMeta({
     title: String(to.meta.title || '文章'),
     description:

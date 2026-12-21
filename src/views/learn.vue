@@ -10,9 +10,8 @@ import { topics } from '../data/topics'
       <div>
         <span class="page-eyebrow">CURATED LEARNING TRACKS</span>
         <h1>系统学习专题与实战路线</h1>
-        <p>按问题域组织的系统性材料：可运行实验代码、项目复盘手册与面试知识库。</p>
+        <p>按问题域整理的专题。文章从对应主题进入。</p>
       </div>
-      <router-link class="stream-link" to="/library">打开资料库 →</router-link>
     </header>
 
     <div class="learn-stack">
@@ -31,7 +30,12 @@ import { topics } from '../data/topics'
               <span v-for="tag in topic.tags" :key="tag" class="tech-tag">{{ tag }}</span>
             </div>
           </div>
-          <span class="case-link">进入专题 ({{ topic.resources.length }}) →</span>
+          <span class="case-link">
+            进入专题<template v-if="topic.resources.length">
+              ({{ topic.resources.length }})</template
+            >
+            →
+          </span>
         </router-link>
 
         <div v-if="topic.resources.length" class="learn-chapters">

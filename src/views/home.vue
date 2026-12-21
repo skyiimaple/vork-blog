@@ -15,12 +15,7 @@ const selectedCategory = ref('全部')
 
 const categories = computed(() => ['全部', ...postStore.categoryNames])
 
-const featuredGuides = computed(() => {
-  const order = ['agent-engineering', 'agent']
-  return order
-    .map((slug) => topics.find((t) => t.slug === slug))
-    .filter((t): t is NonNullable<typeof t> => Boolean(t))
-})
+const featuredGuides = topics
 
 async function reload() {
   await Promise.all([postStore.loadCategories(), postStore.loadHome(selectedCategory.value)])
@@ -44,43 +39,6 @@ watch(selectedCategory, () => {
   <div class="desk-shell">
     <div class="main-stream">
       <api-status :loading="postStore.homeLoading" :error="postStore.homeError" @retry="reload" />
-
-      <!-- Editorial Pick Feature Card -->
-      <router-link class="editorial-pick" to="/posts/agent-engineering-12-steps">
-        <div class="pick-schematic">
-          <span class="schematic-tag">FEATURED ESSAY · 置顶精读</span>
-          <div class="pipeline-diagram" aria-hidden="true">
-            <span class="pipe-node is-active">State Machine</span>
-            <span class="pipe-arrow">→</span>
-            <span class="pipe-node">MCP Tools</span>
-            <span class="pipe-arrow">→</span>
-            <span class="pipe-node">Docker Sandbox</span>
-            <span class="pipe-arrow">→</span>
-            <span class="pipe-node">Eval Trace</span>
-          </div>
-        </div>
-        <div class="pick-body">
-          <div class="pick-meta">
-            <span class="cat-pill">AI Agent</span>
-            <span>2026-10-20</span>
-            <span>工程实践</span>
-          </div>
-          <h1>读懂 Agent 工程师 12 步学习路线：从会调用模型到可评测系统</h1>
-          <p>
-            为什么状态机、权限审批、Docker
-            沙箱边界与轨迹回放评测，比再写一个聊天机器人更值得练习？附完整跟做实验与设计取舍。
-          </p>
-          <div class="pick-footer">
-            <div class="tag-row">
-              <span class="tech-tag">State Machine</span>
-              <span class="tech-tag">MCP</span>
-              <span class="tech-tag">Docker Sandbox</span>
-              <span class="tech-tag">Eval</span>
-            </div>
-            <span class="read-cta">阅读全文与实验代码 →</span>
-          </div>
-        </div>
-      </router-link>
 
       <section v-if="postStore.featuredPosts.length">
         <div class="stream-head">
@@ -318,7 +276,12 @@ watch(selectedCategory, () => {
               <h3>{{ topic.title }}</h3>
               <p>{{ topic.description }}</p>
             </div>
-            <span class="guide-foot">进入专题 ({{ topic.resources.length }}) →</span>
+            <span class="guide-foot">
+              进入专题<template v-if="topic.resources.length">
+                ({{ topic.resources.length }})</template
+              >
+              →
+            </span>
           </router-link>
         </div>
 

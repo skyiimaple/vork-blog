@@ -3,7 +3,6 @@ import { topics } from './topics'
 import { projects } from './projects'
 import { works } from './works'
 import type { SearchEntry } from './search-types'
-import { engineeringChapters, engineeringHref } from './agent-engineering'
 
 export function buildSearchEntries(posts: BlogPost[]): SearchEntry[] {
   const topicEntries = topics.map((topic) => ({
@@ -29,24 +28,6 @@ export function buildSearchEntries(posts: BlogPost[]): SearchEntry[] {
   )
 
   return [
-    {
-      id: 'library',
-      title: '资料库',
-      description: '浏览已公开的学习资料、面试手册、图示与附件。',
-      group: '学习' as const,
-      href: '/library',
-      content: '资料库 文件 公开 教程 面试',
-    },
-    ...engineeringChapters
-      .filter((chapter) => chapter.kind === '文章')
-      .map((chapter) => ({
-        id: `editorial-${chapter.slug}`,
-        title: chapter.title,
-        description: chapter.description,
-        group: '文章' as const,
-        href: engineeringHref(chapter.slug),
-        content: 'Agent 工程 学习路线 MCP 状态机 沙箱 审批 轨迹评测',
-      })),
     ...posts.map((post) => ({
       id: `post-${post.slug}`,
       title: post.title,
