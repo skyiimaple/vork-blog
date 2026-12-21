@@ -46,6 +46,7 @@ function createTestRouter() {
     routes: [
       { path: '/', component: Home },
       { path: '/posts', component: Posts },
+      { path: '/posts/agent-engineering-12-steps', component: stub },
       { path: '/posts/:slug', component: PostDetail },
       { path: '/works', component: Works },
       { path: '/collection', component: stub },
@@ -138,17 +139,29 @@ it('renders works showcase and filters by category', async () => {
   expect(wrapper.text()).toContain('Agent 工程师 · 12 步实战体系')
   expect(wrapper.text()).not.toContain('vork-ui ↗')
   expect(wrapper.text()).not.toContain('体验在线工具箱 ↗')
-  const workLinks = wrapper.findAll('.work-links-row a')
-  expect(workLinks).toHaveLength(3)
-  expect(workLinks.every((link) => link.text().includes('去看看'))).toBe(true)
-  expect(wrapper.findAll('.work-link-arrow')).toHaveLength(3)
+  expect(wrapper.text()).not.toContain('去看看')
+  expect(wrapper.find('.work-links-row').exists()).toBe(false)
+  expect(wrapper.find('.work-link-arrow').exists()).toBe(false)
+  const workHits = wrapper.findAll('.work-card-hit')
+  expect(workHits).toHaveLength(3)
   expect(wrapper.get('a[href="https://github.com/skyiimaple/vork-ui"]').attributes('href')).toBe(
     'https://github.com/skyiimaple/vork-ui',
+  )
+  expect(
+    wrapper.get('a[href="https://github.com/skyiimaple/vork-ui"]').attributes('aria-label'),
+  ).toBe('打开 vork-ui 零依赖组件与动效图标库')
+  expect(wrapper.get('a[href="https://github.com/skyiimaple/vork-ui"]').attributes('target')).toBe(
+    '_blank',
   )
   expect(wrapper.get('a[href="https://tools.vorkweb.cn/"]').attributes('href')).toBe(
     'https://tools.vorkweb.cn/',
   )
-  expect(wrapper.get('a[href="/posts/agent-engineering-12-steps"]').text()).toContain('去看看')
+  expect(wrapper.get('a[href="https://tools.vorkweb.cn/"]').attributes('aria-label')).toBe(
+    '打开 Vork Toolbox & PickOne 跨端应用',
+  )
+  expect(wrapper.get('a[href="/posts/agent-engineering-12-steps"]').attributes('aria-label')).toBe(
+    '查看 Agent 工程师 · 12 步实战体系',
+  )
   expect(wrapper.find('a[href="https://github.com/skyiimaple/vork"]').exists()).toBe(false)
   const libBtn = wrapper.findAll('.filter-tabs button').find((b) => b.text() === '组件库')
   expect(libBtn).toBeTruthy()
