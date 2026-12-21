@@ -19,5 +19,9 @@ it('exposes RSS discovery and default Open Graph tags', () => {
     '<link rel="alternate" type="application/rss+xml" title="Maple\'s Blog RSS" href="/rss.xml" />',
   )
   expect(indexHtml).toContain('<meta property="og:title" content="Maple\'s Blog" />')
+  expect(indexHtml).toContain(
+    '<meta name="description" content="Maple\'s Blog — 全栈工程师与 AI Agent 工程记录与代表作品。" />',
+  )
+  expect(indexHtml).toContain("Maple's Blog — 全栈工程师与 AI Agent 工程记录与代表作品。")
   expect(indexHtml).toContain('<link rel="canonical" href="https://vorkweb.cn/" />')
 })

@@ -1,26 +1,7 @@
 <script setup lang="ts">
-import { VButton, useToast } from 'vork-ui'
+import { VIcon } from 'vork-ui'
 import { siteConfig } from '../config'
 import { capabilityMatrix, engineeringTimeline } from '../data/works'
-
-const toast = useToast()
-
-function printResume() {
-  if (typeof window !== 'undefined') window.print()
-}
-
-async function copyEmail() {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(siteConfig.email)
-      toast.success(`已复制邮箱 ${siteConfig.email}`)
-      return
-    }
-  } catch {
-    // Fallback to toast notice when clipboard API is blocked.
-  }
-  toast.info(`联系邮箱：${siteConfig.email}`)
-}
 </script>
 
 <template>
@@ -90,31 +71,36 @@ async function copyEmail() {
 
         <div class="role-pill">
           <span class="role-dot" aria-hidden="true"></span>
-          可沟通全栈前端 / AI 应用岗位
+          可沟通全栈工程师 / AI 应用岗位
         </div>
 
         <p class="dossier-bio">
           希望通过博客里的真实代码、架构复盘与线上可体验产品，替代空洞的自我介绍。
         </p>
 
-        <div class="dossier-actions">
-          <v-button variant="primary" class="about-action-full" @click="printResume">
-            打印 / 导出简历 PDF
-          </v-button>
-          <v-button variant="outline" class="about-action-full" @click="copyEmail">
-            一键复制邮箱（{{ siteConfig.email }}）
-          </v-button>
-          <div class="utility-row about-utility-links">
-            <a :href="siteConfig.githubUrl" target="_blank" rel="noreferrer" class="utility-btn">
-              GitHub 主页 ↗
-            </a>
-            <a :href="siteConfig.toolboxUrl" target="_blank" rel="noreferrer" class="utility-btn">
-              在线工具箱 ↗
-            </a>
-            <a :href="siteConfig.svgUrl" target="_blank" rel="noreferrer" class="utility-btn">
-              在线 SVG ↗
-            </a>
-          </div>
+        <div class="dossier-icon-row">
+          <a
+            :href="siteConfig.githubUrl"
+            target="_blank"
+            rel="noreferrer"
+            class="dossier-icon-btn"
+            title="GitHub"
+            aria-label="GitHub"
+            data-tooltip="GitHub"
+          >
+            <v-icon name="github" :size="17" />
+          </a>
+          <a
+            :href="siteConfig.toolboxUrl"
+            target="_blank"
+            rel="noreferrer"
+            class="dossier-icon-btn"
+            title="工具箱"
+            aria-label="工具箱"
+            data-tooltip="工具箱"
+          >
+            <v-icon name="toolbox" :size="17" />
+          </a>
         </div>
       </div>
     </aside>
