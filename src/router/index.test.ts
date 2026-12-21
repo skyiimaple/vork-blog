@@ -1,11 +1,6 @@
 import { expect, it } from 'vitest'
 import { router } from './index'
-
-it('resolves the Agent application guide to its dedicated Vue route', () => {
-  const resolved = router.resolve('/learn/ai-agent-app-from-zero')
-
-  expect(resolved.matched.at(-1)?.meta.title).toBe('AI Agent 应用开发')
-})
+import { buildSearchEntries } from '../data/search'
 
 it('resolves unknown paths to the not-found route', () => {
   const resolved = router.resolve('/this-route-does-not-exist')
@@ -13,11 +8,34 @@ it('resolves unknown paths to the not-found route', () => {
   expect(resolved.matched.at(-1)?.meta.robots).toBe('noindex,follow')
 })
 
-it('exposes the public library and keeps legacy learning file URLs', () => {
-  expect(router.resolve('/library').matched.at(-1)?.meta.title).toBe('资料库')
-  expect(
-    router.resolve('/learning/agent-engineering/labs/step01.py').redirectedFrom,
-  ).toBeUndefined()
-  const redirected = router.resolve('/learning/agent-engineering/labs/step01.py')
-  expect(redirected.matched.some((record) => record.redirect)).toBe(true)
+it('does not publish the file library or the public learning section', () => {
+  const removed = [
+    '/library',
+    '/library/p/learning/agent-route/overview.md',
+    '/library/files/3',
+    '/learning/agent-engineering/labs/step01.py',
+    '/interview/ai-agent-application-guide.html',
+    '/images/jev/start.png',
+    '/assets/demo.zip',
+    '/learn',
+    '/learn/tools',
+    '/learn/ai-agent-app-from-zero',
+    '/learn/docs/ai-agent-guide',
+    '/learn/roadmap/overview',
+    '/learn/engineering/getting-started',
+  ]
+  for (const path of removed) {
+    expect(router.resolve(path).matched.at(-1)?.meta.title).toBe('页面不存在')
+  }
+  expect(router.resolve('/collection').matched.at(-1)?.meta.title).toBe('开源书签')
+  expect(router.resolve('/posts/agent-engineering-12-steps').matched.at(-1)?.path).toBe(
+    '/posts/:slug',
+  )
+  const hrefs = buildSearchEntries([])
+  expect(hrefs.some((entry) => entry.href.startsWith('/learn') || entry.href === '/library')).toBe(
+    false,
+  )
+  expect(hrefs.some((entry) => entry.title === 'AI 编程工具观察' || entry.title === '资料库')).toBe(
+    false,
+  )
 })

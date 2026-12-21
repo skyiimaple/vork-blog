@@ -104,12 +104,15 @@ async function copyEmail() {
           <v-button variant="outline" class="about-action-full" @click="copyEmail">
             一键复制邮箱（{{ siteConfig.email }}）
           </v-button>
-          <div class="utility-row about-utility-two">
+          <div class="utility-row about-utility-links">
             <a :href="siteConfig.githubUrl" target="_blank" rel="noreferrer" class="utility-btn">
               GitHub 主页 ↗
             </a>
             <a :href="siteConfig.toolboxUrl" target="_blank" rel="noreferrer" class="utility-btn">
               在线工具箱 ↗
+            </a>
+            <a :href="siteConfig.svgUrl" target="_blank" rel="noreferrer" class="utility-btn">
+              在线 SVG ↗
             </a>
           </div>
         </div>

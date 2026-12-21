@@ -41,13 +41,15 @@ describe('articles', () => {
     expect(rendered.html).toContain('data-copy-code=')
   })
 
-  it('rewrites site-absolute learning and image links to the file library', () => {
+  it('rewrites inline images to the file API and leaves document links on the site', () => {
     const rendered = renderPost(
       '![路线](/learning/agent-route/diagrams/roadmap.svg)\n\n[打开](/learning/agent-route/diagrams/roadmap.html)\n\n![配图](/images/jev/start.png)',
     )
     expect(rendered.html).toContain('/api/v1/library/learning/agent-route/diagrams/roadmap.svg')
-    expect(rendered.html).toContain('/library/p/learning/agent-route/diagrams/roadmap.html')
+    expect(rendered.html).toContain('href="/learning/agent-route/diagrams/roadmap.html"')
     expect(rendered.html).toContain('/api/v1/library/images/jev/start.png')
+    expect(rendered.html).not.toContain('/library/p/')
+    expect(rendered.html).not.toContain('href="/library')
     expect(rendered.html).not.toContain('src="/learning/')
   })
 

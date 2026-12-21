@@ -22,8 +22,6 @@ const nav = [
   { path: '/', label: '首页' },
   { path: '/posts', label: '文章' },
   { path: '/works', label: '作品' },
-  { path: '/learn', label: '专题' },
-  { path: '/library', label: '资料库' },
   { path: '/about', label: '关于' },
 ]
 
@@ -31,8 +29,6 @@ const activeNav = computed(() => {
   const path = route.path
   if (path.startsWith('/posts') || path === '/archives') return '/posts'
   if (path.startsWith('/works')) return '/works'
-  if (path.startsWith('/library')) return '/library'
-  if (path.startsWith('/learn') || path.startsWith('/collection')) return '/learn'
   if (path.startsWith('/about')) return '/about'
   return path === '/' ? '/' : path
 })
@@ -135,6 +131,16 @@ function go(path: string) {
           rel="noreferrer"
         >
           <v-icon name="toolbox" :size="17" />
+        </a>
+        <a
+          class="icon-link"
+          :href="siteConfig.svgUrl"
+          aria-label="MotionSVG Studio"
+          title="MotionSVG Studio"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <v-icon name="sparkles" :size="17" />
         </a>
         <a
           class="icon-link"

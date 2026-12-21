@@ -4,7 +4,6 @@ import { createPinia } from 'pinia'
 import App from './app.vue'
 import { router } from './router'
 import './assets/main.css'
-import './assets/learn-docs.css'
 import 'vork-ui/style.css'
 trackPageViews(router, nextTick, (path) => {
   postPageView({

@@ -45,13 +45,9 @@ function createTestRouter() {
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: Home },
-      { path: '/posts/agent-engineering-12-steps', component: stub },
-      { path: '/learn/ai-agent-app-from-zero', component: stub },
       { path: '/posts', component: Posts },
       { path: '/posts/:slug', component: PostDetail },
       { path: '/works', component: Works },
-      { path: '/learn', component: stub },
-      { path: '/learn/:slug', component: stub },
       { path: '/collection', component: stub },
       { path: '/archives', component: stub },
       { path: '/about', component: stub },
@@ -99,16 +95,19 @@ afterEach(() => {
   fetchCategories.mockReset()
 })
 
-it('renders Direction B homepage with featured essay, live posts, works, and dossier rail', async () => {
+it('renders the homepage with live posts, works, and dossier rail', async () => {
   const router = createTestRouter()
   await router.push('/')
   await router.isReady()
   wrapper = mount(Home, { global: { plugins: [createPinia(), router] } })
   await flushPromises()
 
-  expect(wrapper.get('.editorial-pick').attributes('href')).toBe(
-    '/posts/agent-engineering-12-steps',
-  )
+  expect(wrapper.find('a[href="/library"]').exists()).toBe(false)
+  expect(wrapper.find('a[href="/learn"]').exists()).toBe(false)
+  expect(wrapper.find('a[href^="/learn/"]').exists()).toBe(false)
+  expect(wrapper.text()).not.toContain('资料库')
+  expect(wrapper.text()).not.toContain('系统专题')
+  expect(wrapper.find('a[href="/collection"]').exists()).toBe(true)
   expect(wrapper.text()).toContain('Jev 介绍与使用')
   expect(wrapper.text()).toContain('vork-ui 零依赖组件与动效图标库')
   expect(wrapper.text()).not.toContain('Vork 全栈工程平台')

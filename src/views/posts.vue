@@ -6,7 +6,6 @@ import { VButton, VIcon, VInput, VPagination } from 'vork-ui'
 import ApiStatus from '@/components/api-status.vue'
 import PostBadges from '@/components/post-badges.vue'
 import { isContentType, type BlogContentType } from '@/api/blog-types'
-import { topics } from '../data/topics'
 import { applyPageMeta } from '@/composables/use-page-meta'
 import { CONTENT_TYPE_LABELS } from '@/utils/content-type'
 import { usePostStore } from '@/stores/post-store'
@@ -36,18 +35,6 @@ const contentTypeOptions: { value: '' | BlogContentType; label: string }[] = [
   { value: 'AI_BRIEF', label: CONTENT_TYPE_LABELS.AI_BRIEF },
   { value: 'WEEKLY_DIGEST', label: CONTENT_TYPE_LABELS.WEEKLY_DIGEST },
 ]
-
-const showEditorial = computed(
-  () =>
-    category.value === '全部' &&
-    !selectedTag.value &&
-    !contentType.value &&
-    !featuredOnly.value &&
-    pageIndex.value === 1 &&
-    '读懂 Agent 工程师 12 步学习路线 状态机 MCP 浏览器 记忆 沙箱 审批 安全 轨迹评测 实战'
-      .toLocaleLowerCase()
-      .includes(search.value.trim().toLocaleLowerCase()),
-)
 
 function queryString(value: unknown): string {
   return typeof value === 'string' ? value : Array.isArray(value) ? String(value[0] ?? '') : ''
@@ -227,20 +214,7 @@ watchDebounced(
           <v-button variant="ghost" size="sm" @click="toggleTag(selectedTag)">清除标签</v-button>
         </div>
 
-        <div v-if="showEditorial || postStore.listing.items.length" class="article-surface">
-          <router-link
-            v-if="showEditorial"
-            class="article-row editorial-article"
-            to="/posts/agent-engineering-12-steps"
-          >
-            <div class="post-meta">
-              <span class="cat-pill">工程实践 · 专题解读</span>
-              <time>2026-10-20</time>
-            </div>
-            <h2>读懂 Agent 工程师 12 步学习路线</h2>
-            <p>为什么状态、权限和执行轨迹，比再写一个聊天机器人更值得练习？附完整跟做教程。</p>
-          </router-link>
-
+        <div v-if="postStore.listing.items.length" class="article-surface">
           <router-link
             v-for="post in postStore.listing.items"
             :key="post.slug"
@@ -277,10 +251,7 @@ watchDebounced(
           </router-link>
         </div>
 
-        <div
-          v-else-if="!postStore.listingLoading && !postStore.listingError && !showEditorial"
-          class="empty-state"
-        >
+        <div v-else-if="!postStore.listingLoading && !postStore.listingError" class="empty-state">
           <v-icon name="search" :size="25" />
           <h2>没有找到这篇记录</h2>
           <p>换个关键词，或者查看全部文章。</p>
@@ -312,21 +283,6 @@ watchDebounced(
             >
               {{ tag }}
             </v-button>
-          </div>
-        </div>
-
-        <div class="side-box">
-          <h3>系统学习专题</h3>
-          <div class="side-links">
-            <router-link
-              v-for="topic in topics"
-              :key="topic.slug"
-              class="side-link-item"
-              :to="`/learn/${topic.slug}`"
-            >
-              <span>{{ topic.title }}</span>
-              <span class="side-link-cat">{{ topic.category }}</span>
-            </router-link>
           </div>
         </div>
       </aside>

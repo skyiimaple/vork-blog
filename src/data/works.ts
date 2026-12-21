@@ -50,10 +50,7 @@ export const works: EngineeringWork[] = [
     ],
     proof: '01 State Machine → 02 MCP → 04 Memory → 06 Docker Sandbox → 08 Approval → 10 Eval',
     stack: ['Python', 'MCP', 'Docker', 'Playwright', 'Eval Trace'],
-    links: [
-      { label: '阅读路线解读 →', to: '/posts/agent-engineering-12-steps' },
-      { label: '进入 12 步专题 →', to: '/learn/agent-engineering' },
-    ],
+    links: [],
   },
   {
     id: 'toolbox-pickone',

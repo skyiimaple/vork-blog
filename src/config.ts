@@ -1,7 +1,7 @@
 export const siteConfig = {
   title: "Maple's Blog",
   url: 'https://vorkweb.cn',
-  description: "Maple's Blog — 全栈前端与 AI Agent 工程记录、代表作品与系统学习专题。",
+  description: "Maple's Blog — 全栈前端与 AI Agent 工程记录与代表作品。",
   subtitle: '全栈前端与 AI Agent 工程记录',
   author: 'Maple',
   role: '全栈前端 · AI Agent 工程',
@@ -12,4 +12,5 @@ export const siteConfig = {
   githubRepoUrl: 'https://github.com/skyiimaple',
   githubHandle: 'skyiimaple',
   toolboxUrl: 'https://tools.vorkweb.cn/',
+  svgUrl: 'https://svg.vorkweb.cn/',
 }

@@ -1,13 +1,5 @@
 export const homeSections = [
   {
-    title: '面试与学习',
-    description: '梳理知识脉络，把经验变成说得清的理解。',
-    path: '/learn',
-    icon: 'book-open',
-    tags: ['面试题库', '项目复盘'],
-    tone: 'blue',
-  },
-  {
     title: '开源发现',
     description: '整理值得研究的项目，让每次发现都有迹可循。',
     path: '/collection',
