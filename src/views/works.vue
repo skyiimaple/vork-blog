@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { VButton } from 'vork-ui'
+import { VButton, VIcon } from 'vork-ui'
 import { workCategories, works } from '@/data/works'
 
 const selectedCategory = ref('全部')
@@ -66,9 +66,12 @@ const filteredWorks = computed(() =>
               <span v-for="tech in work.stack" :key="tech" class="tech-tag">{{ tech }}</span>
             </div>
             <div class="work-links-row">
-              <template v-for="link in work.links" :key="link.label">
+              <template v-for="link in work.links" :key="link.to || link.href">
                 <router-link v-if="link.to" :to="link.to" class="work-link-primary">
                   {{ link.label }}
+                  <span class="work-link-arrow" aria-hidden="true">
+                    <v-icon name="arrow-right" :size="14" />
+                  </span>
                 </router-link>
                 <a
                   v-else-if="link.href"
@@ -78,6 +81,9 @@ const filteredWorks = computed(() =>
                   class="work-link-ext"
                 >
                   {{ link.label }}
+                  <span class="work-link-arrow" aria-hidden="true">
+                    <v-icon name="arrow-right" :size="14" />
+                  </span>
                 </a>
               </template>
             </div>

@@ -123,12 +123,9 @@ it('renders the homepage with live posts, works, and dossier rail', async () => 
   expect(wrapper.text()).not.toContain('面试官快速入口')
   expect(wrapper.text()).not.toContain('复制邮箱')
   expect(wrapper.find('.dossier-rail a[href="https://svg.vorkweb.cn/"]').exists()).toBe(false)
-  expect(
-    wrapper.get('.dossier-rail a[href="https://github.com/skyiimaple"]').attributes('title'),
-  ).toBe('GitHub')
-  expect(wrapper.get('.dossier-rail a[href="https://tools.vorkweb.cn/"]').attributes('title')).toBe(
-    '工具箱',
-  )
+  expect(wrapper.find('.dossier-rail .dossier-icon-row').exists()).toBe(false)
+  expect(wrapper.find('.dossier-rail a[href="https://github.com/skyiimaple"]').exists()).toBe(false)
+  expect(wrapper.find('.dossier-rail a[href="https://tools.vorkweb.cn/"]').exists()).toBe(false)
 })
 
 it('renders works showcase and filters by category', async () => {
@@ -138,15 +135,26 @@ it('renders works showcase and filters by category', async () => {
   wrapper = mount(Works, { global: { plugins: [createPinia(), router] } })
 
   expect(wrapper.findAll('.work-deep-card')).toHaveLength(3)
+  expect(wrapper.text()).toContain('Agent 工程师 · 12 步实战体系')
+  expect(wrapper.text()).not.toContain('vork-ui ↗')
+  expect(wrapper.text()).not.toContain('体验在线工具箱 ↗')
+  const workLinks = wrapper.findAll('.work-links-row a')
+  expect(workLinks).toHaveLength(3)
+  expect(workLinks.every((link) => link.text().includes('去看看'))).toBe(true)
+  expect(wrapper.findAll('.work-link-arrow')).toHaveLength(3)
+  expect(wrapper.get('a[href="https://github.com/skyiimaple/vork-ui"]').attributes('href')).toBe(
+    'https://github.com/skyiimaple/vork-ui',
+  )
+  expect(wrapper.get('a[href="https://tools.vorkweb.cn/"]').attributes('href')).toBe(
+    'https://tools.vorkweb.cn/',
+  )
+  expect(wrapper.get('a[href="/posts/agent-engineering-12-steps"]').text()).toContain('去看看')
+  expect(wrapper.find('a[href="https://github.com/skyiimaple/vork"]').exists()).toBe(false)
   const libBtn = wrapper.findAll('.filter-tabs button').find((b) => b.text() === '组件库')
   expect(libBtn).toBeTruthy()
   await libBtn!.trigger('click')
   expect(wrapper.findAll('.work-deep-card')).toHaveLength(1)
   expect(wrapper.text()).toContain('vork-ui 零依赖组件与动效图标库')
-  expect(wrapper.get('a[href="https://github.com/skyiimaple/vork-ui"]').attributes('href')).toBe(
-    'https://github.com/skyiimaple/vork-ui',
-  )
-  expect(wrapper.find('a[href="https://github.com/skyiimaple/vork"]').exists()).toBe(false)
 })
 
 it('searches articles and opens detail with a table of contents', async () => {
