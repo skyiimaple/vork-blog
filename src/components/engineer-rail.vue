@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { VButton, useToast } from 'vork-ui'
+import { VIcon, useToast } from 'vork-ui'
 import { siteConfig } from '@/config'
 import { engineerMetrics, techStackGroups } from '@/data/works'
 
@@ -32,7 +32,16 @@ async function copyEmail() {
         />
         <div>
           <div class="dossier-name">{{ siteConfig.author }}</div>
-          <div class="dossier-handle">@{{ siteConfig.githubHandle }}</div>
+          <button
+            type="button"
+            class="dossier-email"
+            :title="`复制邮箱 ${siteConfig.email}`"
+            :aria-label="`复制邮箱 ${siteConfig.email}`"
+            data-tooltip="复制邮箱"
+            @click="copyEmail"
+          >
+            {{ siteConfig.email }}
+          </button>
         </div>
       </div>
 
@@ -63,26 +72,31 @@ async function copyEmail() {
         <router-link to="/about" class="dossier-primary-cta">
           阅读完整履历与项目拆解 →
         </router-link>
-        <div class="utility-row">
-          <a :href="siteConfig.githubUrl" target="_blank" rel="noreferrer" class="utility-btn">
-            GitHub
+        <div class="dossier-icon-row">
+          <a
+            :href="siteConfig.githubUrl"
+            target="_blank"
+            rel="noreferrer"
+            class="dossier-icon-btn"
+            title="GitHub"
+            aria-label="GitHub"
+            data-tooltip="GitHub"
+          >
+            <v-icon name="github" :size="17" />
           </a>
-          <a :href="siteConfig.toolboxUrl" target="_blank" rel="noreferrer" class="utility-btn">
-            工具箱
+          <a
+            :href="siteConfig.toolboxUrl"
+            target="_blank"
+            rel="noreferrer"
+            class="dossier-icon-btn"
+            title="工具箱"
+            aria-label="工具箱"
+            data-tooltip="工具箱"
+          >
+            <v-icon name="toolbox" :size="17" />
           </a>
-          <a :href="siteConfig.svgUrl" target="_blank" rel="noreferrer" class="utility-btn">
-            SVG
-          </a>
-          <v-button variant="outline" size="sm" class="utility-copy-btn" @click="copyEmail">
-            复制邮箱
-          </v-button>
         </div>
       </div>
-    </div>
-
-    <div class="rail-note-card">
-      <strong>面试官快速入口</strong>
-      点击上方按钮直接查阅完整履历与技术能力矩阵，或从左侧「代表工程作品」查看架构拆解。
     </div>
   </aside>
 </template>
