@@ -29,20 +29,6 @@ export const router = createRouter({
       meta: { title: '作品', description: '代表工程作品与架构拆解。' },
     },
     {
-      path: '/learn',
-      component: () => import('../views/learn.vue'),
-      meta: { title: '专题', description: '系统学习专题与工程实践路线。' },
-    },
-    {
-      path: '/learn/ai-agent-app-from-zero',
-      component: () => import('../views/ai-agent-application-guide.vue'),
-      meta: { title: 'AI Agent 应用开发' },
-    },
-    {
-      path: '/learn/:slug',
-      component: () => import('../views/topic-detail.vue'),
-    },
-    {
       path: '/collection',
       component: () => import('../views/collection.vue'),
       meta: { title: '开源书签', description: '平时收集的优秀仓库与实践项目。' },

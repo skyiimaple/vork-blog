@@ -11,7 +11,6 @@ import { siteConfig } from '@/config'
     <nav aria-label="页脚导航">
       <router-link to="/posts">文章</router-link>
       <router-link to="/works">作品</router-link>
-      <router-link to="/learn">专题</router-link>
       <router-link to="/collection">开源书签</router-link>
       <router-link to="/archives">归档</router-link>
       <router-link to="/about">关于</router-link>

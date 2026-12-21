@@ -16,11 +16,10 @@ const selectedGroup = ref('全部')
 const active = ref(-1)
 const searchInputRef = ref<InstanceType<typeof VInput> | null>(null)
 
-const groups = ['全部', '文章', '作品', '学习', '开源'] as const
+const groups = ['全部', '文章', '作品', '开源'] as const
 const groupIcons: Record<SearchEntry['group'], string> = {
   文章: 'pen-line',
   作品: 'package',
-  学习: 'book-open',
   开源: 'code-xml',
 }
 
@@ -57,7 +56,7 @@ const results = computed(() => {
 const visibleResults = computed(() =>
   query.value.trim() || selectedGroup.value !== '全部'
     ? results.value
-    : (['文章', '作品', '学习', '开源'] as const).flatMap((group) =>
+    : (['文章', '作品', '开源'] as const).flatMap((group) =>
         results.value.filter((entry) => entry.group === group).slice(0, 2),
       ),
 )
@@ -124,7 +123,7 @@ function updateGroup(value: string | number | readonly (string | number)[]) {
         v-model="query"
         prefix-icon="search"
         aria-label="搜索全站内容"
-        placeholder="搜索文章、代表作品、学习专题、开源书签…"
+        placeholder="搜索文章、代表作品、开源书签…"
         autocomplete="off"
         clearable
         @keydown.enter.prevent="choose"
@@ -196,7 +195,7 @@ function updateGroup(value: string | number | readonly (string | number)[]) {
 
     <template #footer>
       <div class="text-muted-foreground flex w-full items-center justify-between text-xs">
-        <span>文章 · 作品 · 学习 · 开源书签</span>
+        <span>文章 · 作品 · 开源书签</span>
         <span>↑↓ 选择 · Enter 打开 · Esc 关闭</span>
       </div>
     </template>

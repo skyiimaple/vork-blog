@@ -10,7 +10,7 @@ Vue 3 + Vite 应用，保留现有 shadcn-vue 组件和界面。
 
 文章列表改为服务端分页与筛选，不再 `collectPages` 拉全库。`GET /api/v1/posts` 返回不含 `bodyMarkdown` 的瘦列表，支持 `pageIndex`、`pageSize`、`category`、`tag`、`contentType`、`featured`、`q`、`from`、`to`、`source`。详情走 `GET /api/v1/posts/:slug`。分类来自 `GET /api/v1/categories`。响应统一解包 success/message/msgType/code/data/timestamp；失败消息展示服务端 message。
 
-固定教程、学习资料和面试 HTML 不再打进前端发布包，也不写入文章库。文件仍在 praxis 文件存储库，由管理后台查看。公开博客不再提供「资料库」菜单、`/library` 列表和阅读页，也不再把 `/learning/*`、`/interview/*`、`/images/*`、`/assets/*` 转到阅读页。原先只用来阅读这些文件的页面也已移除：`/learn/docs/*`、`/learn/roadmap/*`、`/learn/engineering/*`，以及 `/posts/agent-engineering-12-steps`。
+固定教程、学习资料和面试 HTML 不再打进前端发布包，也不写入文章库。文件仍在 praxis 文件存储库，由管理后台查看。公开博客不再提供「资料库」和「专题」菜单，也不再提供 `/library` 与 `/learn` 页面，包括 `/learn/tools` 和 `/learn/ai-agent-app-from-zero`。旧地址 `/learning/*`、`/interview/*`、`/images/*`、`/assets/*` 不再转到阅读页。
 
 文章正文里的图片如果仍使用 `/images/...`、`/learning/...` 这类站内路径，会改写成文件接口上的图片地址，避免配图丢失。文档链接保持原样，不再打开公开阅读页。
 
@@ -33,4 +33,4 @@ node dist/database/import-vork-blog-files.js
 
 3. 文件留在管理后台即可。发布本前端不会再提供公开资料库或那些阅读页。文章配图若引用已导入的图片，仍依赖文件接口；图片尚未导入时，对应配图无法显示。
 
-作品、专题、首页结构仍写在 TypeScript 中（`src/data/works.ts`、`topics.ts`、`home.ts` 等），它们是页面结构，不是固定文章文件。开源书签数据在 `src/data/projects.json`。`/learn/ai-agent-app-from-zero` 仍是站内 Vue 页面。专题页只保留由博客文章组成的条目。
+作品和首页结构仍写在 TypeScript 中（`src/data/works.ts`、`home.ts` 等），它们是页面结构，不是固定文章文件。开源书签数据在 `src/data/projects.json`，公开入口仍是 `/collection`。

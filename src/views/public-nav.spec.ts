@@ -4,7 +4,6 @@ import { createPinia } from 'pinia'
 import { afterEach, expect, it, vi } from 'vitest'
 import SiteFooter from '../components/site-footer.vue'
 import SiteHeader from '../components/site-header.vue'
-import Learn from './learn.vue'
 
 const stub = { template: '<div />' }
 
@@ -16,7 +15,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('keeps the public file library out of navigation and the learn page', async () => {
+it('keeps the file library and learning topics out of public navigation', async () => {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,
@@ -41,30 +40,28 @@ it('keeps the public file library out of navigation and the learn page', async (
       { path: '/', component: stub },
       { path: '/posts', component: stub },
       { path: '/works', component: stub },
-      { path: '/learn', component: Learn },
-      { path: '/learn/:slug', component: stub },
       { path: '/about', component: stub },
       { path: '/collection', component: stub },
       { path: '/archives', component: stub },
     ],
   })
-  await router.push('/learn')
+  await router.push('/')
   await router.isReady()
   const plugins = [createPinia(), router]
   const header = mount(SiteHeader, { global: { plugins } })
   const footer = mount(SiteFooter, { global: { plugins } })
-  const learn = mount(Learn, { global: { plugins } })
-  wrappers.push(header, footer, learn)
+  wrappers.push(header, footer)
   await flushPromises()
 
-  for (const page of [header, footer, learn]) {
+  for (const page of [header, footer]) {
     expect(page.text()).not.toContain('资料库')
+    expect(page.text()).not.toContain('专题')
     expect(page.find('a[href="/library"]').exists()).toBe(false)
+    expect(page.find('a[href="/learn"]').exists()).toBe(false)
   }
-  expect(header.text()).toContain('专题')
+  expect(header.text()).toContain('文章')
+  expect(header.text()).toContain('作品')
   expect(header.text()).toContain('关于')
-  expect(learn.text()).toContain('AI 编程工具观察')
-  expect(learn.find('a[href="/learn/docs/ai-agent-guide"]').exists()).toBe(false)
-  expect(learn.find('a[href="/learn/agent-roadmap"]').exists()).toBe(false)
-  expect(learn.find('a[href="/learn/agent-engineering"]').exists()).toBe(false)
+  expect(footer.find('a[href="/collection"]').text()).toBe('开源书签')
+  expect(footer.find('a[href="/archives"]').exists()).toBe(true)
 })

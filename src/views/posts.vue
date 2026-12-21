@@ -6,7 +6,6 @@ import { VButton, VIcon, VInput, VPagination } from 'vork-ui'
 import ApiStatus from '@/components/api-status.vue'
 import PostBadges from '@/components/post-badges.vue'
 import { isContentType, type BlogContentType } from '@/api/blog-types'
-import { topics } from '../data/topics'
 import { applyPageMeta } from '@/composables/use-page-meta'
 import { CONTENT_TYPE_LABELS } from '@/utils/content-type'
 import { usePostStore } from '@/stores/post-store'
@@ -284,21 +283,6 @@ watchDebounced(
             >
               {{ tag }}
             </v-button>
-          </div>
-        </div>
-
-        <div class="side-box">
-          <h3>系统学习专题</h3>
-          <div class="side-links">
-            <router-link
-              v-for="topic in topics"
-              :key="topic.slug"
-              class="side-link-item"
-              :to="`/learn/${topic.slug}`"
-            >
-              <span>{{ topic.title }}</span>
-              <span class="side-link-cat">{{ topic.category }}</span>
-            </router-link>
           </div>
         </div>
       </aside>

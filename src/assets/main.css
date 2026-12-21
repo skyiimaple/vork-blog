@@ -685,60 +685,7 @@ main.shell {
   color: #ffffff;
 }
 
-/* Guides Grid & Bookmarks Strip */
-.guides-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.guide-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  transition: border-color 0.16s ease;
-}
-
-.guide-card:hover {
-  border-color: var(--blue);
-}
-
-.guide-tag {
-  font-family: var(--vk-font-mono);
-  font-size: 11px;
-  color: var(--blue);
-  font-weight: 600;
-}
-
-.guide-card h3 {
-  margin-top: 8px;
-  font-size: 14.5px;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-.guide-card p {
-  margin-top: 6px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.guide-foot {
-  margin-top: 14px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--vk-text-muted);
-}
-
-.guide-card:hover .guide-foot {
-  color: var(--blue);
-}
-
+/* Bookmarks Strip */
 .bookmark-bar {
   margin-top: 14px;
   display: flex;
@@ -1133,97 +1080,6 @@ main.shell {
   color: var(--ink);
 }
 
-/* Learn Page */
-.learn-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.learn-track-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 22px 24px;
-}
-
-.learn-track-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.learn-track-intro {
-  min-width: 0;
-  flex: 1;
-}
-
-.learn-track-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.topic-badge-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: var(--soft);
-  color: var(--blue);
-}
-
-.learn-track-intro h2 {
-  margin-top: 8px;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.learn-track-intro p {
-  margin-top: 6px;
-  font-size: 13.5px;
-  color: var(--muted);
-  max-width: 66ch;
-}
-
-.learn-track-intro .tag-row {
-  margin-top: 10px;
-}
-
-.learn-chapters {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--vk-border-subtle);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.chapter-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: var(--vk-bg-elevated);
-  border: 1px solid var(--vk-border-subtle);
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.chapter-item:hover {
-  border-color: var(--blue);
-  color: var(--ink);
-}
-
-.learn-bookmark-bar {
-  margin-top: 24px;
-}
-
 /* Collection / Open Source Bookmarks */
 .collection-toolbar {
   display: flex;
@@ -1562,72 +1418,6 @@ main.shell {
 
 .breadcrumb > a {
   color: var(--blue);
-}
-
-.topic-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 36px;
-  padding-bottom: 64px;
-}
-
-.topic-resources > a {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 20px 22px;
-  margin-bottom: 12px;
-}
-
-.topic-resources > a:hover {
-  border-color: var(--blue);
-}
-
-.resource-icon {
-  padding: 10px;
-  background: var(--soft);
-  border-radius: 8px;
-  color: var(--blue);
-}
-
-.topic-resources h2 {
-  font-size: 16px;
-}
-
-.topic-resources p {
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-top: 5px;
-}
-
-.resource-type {
-  margin-left: auto;
-  font-family: var(--vk-font-mono);
-  font-size: 11px;
-  color: var(--vk-text-muted);
-  white-space: nowrap;
-}
-
-.sidebar-note {
-  padding: 20px;
-  background: var(--vk-bg-rail);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  align-self: start;
-  color: var(--muted);
-}
-
-.sidebar-note h3 {
-  font-size: 16px;
-  margin-bottom: 8px;
-}
-
-.sidebar-note p {
-  font-size: 12.5px;
-  line-height: 1.8;
 }
 
 .article-layout {
@@ -2136,7 +1926,6 @@ main.shell {
 @media (max-width: 960px) {
   .desk-shell,
   .posts-layout,
-  .topic-content,
   .article-layout {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -2147,11 +1936,9 @@ main.shell {
     order: -1;
   }
 
-  .guides-grid,
   .works-deep-grid,
   .project-grid,
-  .resume-grid,
-  .learn-chapters {
+  .resume-grid {
     grid-template-columns: 1fr;
   }
 

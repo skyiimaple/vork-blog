@@ -4,7 +4,6 @@ import { VButton, VIcon } from 'vork-ui'
 import ApiStatus from '@/components/api-status.vue'
 import EngineerRail from '@/components/engineer-rail.vue'
 import PostBadges from '@/components/post-badges.vue'
-import { topics } from '@/data/topics'
 import { works } from '@/data/works'
 import { applyPageMeta } from '@/composables/use-page-meta'
 import { siteConfig } from '@/config'
@@ -14,8 +13,6 @@ const postStore = usePostStore()
 const selectedCategory = ref('全部')
 
 const categories = computed(() => ['全部', ...postStore.categoryNames])
-
-const featuredGuides = topics
 
 async function reload() {
   await Promise.all([postStore.loadCategories(), postStore.loadHome(selectedCategory.value)])
@@ -254,37 +251,7 @@ watch(selectedCategory, () => {
         </div>
       </section>
 
-      <!-- System Learning Guides & Bookmarks -->
       <section>
-        <div class="stream-head">
-          <div class="stream-title-wrap">
-            <h2>系统专题</h2>
-            <span class="stream-count">0{{ featuredGuides.length }}</span>
-          </div>
-          <router-link class="stream-link" to="/learn">全部专题 →</router-link>
-        </div>
-
-        <div class="guides-grid">
-          <router-link
-            v-for="topic in featuredGuides"
-            :key="topic.slug"
-            class="guide-card"
-            :to="`/learn/${topic.slug}`"
-          >
-            <div>
-              <span class="guide-tag">{{ topic.category }}</span>
-              <h3>{{ topic.title }}</h3>
-              <p>{{ topic.description }}</p>
-            </div>
-            <span class="guide-foot">
-              进入专题<template v-if="topic.resources.length">
-                ({{ topic.resources.length }})</template
-              >
-              →
-            </span>
-          </router-link>
-        </div>
-
         <div class="bookmark-bar">
           <span>平时收集的优秀仓库与时间线归档：</span>
           <div class="bookmark-bar-links">
