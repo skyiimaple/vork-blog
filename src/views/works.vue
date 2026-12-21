@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { VButton, VIcon } from 'vork-ui'
+import { VButton } from 'vork-ui'
 import { workCategories, works } from '@/data/works'
 
 const selectedCategory = ref('全部')
 
 const filteredWorks = computed(() =>
-  works.filter(
-    (work) => selectedCategory.value === '全部' || work.category === selectedCategory.value,
-  ),
+  works
+    .filter((work) => selectedCategory.value === '全部' || work.category === selectedCategory.value)
+    .map((work) => {
+      const link = work.links[0]
+      return {
+        ...work,
+        link,
+        ariaLabel: link?.href ? `打开 ${work.title}` : `查看 ${work.title}`,
+      }
+    }),
 )
 </script>
 
@@ -41,7 +48,26 @@ const filteredWorks = computed(() =>
     </div>
 
     <div class="works-deep-grid">
-      <article v-for="work in filteredWorks" :key="work.id" class="work-deep-card">
+      <article
+        v-for="work in filteredWorks"
+        :key="work.id"
+        class="work-deep-card"
+        :class="{ 'work-deep-card-linked': Boolean(work.link) }"
+      >
+        <router-link
+          v-if="work.link?.to"
+          :to="work.link.to"
+          class="work-card-hit"
+          :aria-label="work.ariaLabel"
+        />
+        <a
+          v-else-if="work.link?.href"
+          :href="work.link.href"
+          target="_blank"
+          rel="noreferrer"
+          class="work-card-hit"
+          :aria-label="work.ariaLabel"
+        />
         <div>
           <div class="case-head">
             <span class="cat-pill">{{ work.category }}</span>
@@ -64,28 +90,6 @@ const filteredWorks = computed(() =>
           <div class="work-card-foot">
             <div class="tag-row">
               <span v-for="tech in work.stack" :key="tech" class="tech-tag">{{ tech }}</span>
-            </div>
-            <div class="work-links-row">
-              <template v-for="link in work.links" :key="link.to || link.href">
-                <router-link v-if="link.to" :to="link.to" class="work-link-primary">
-                  {{ link.label }}
-                  <span class="work-link-arrow" aria-hidden="true">
-                    <v-icon name="arrow-right" :size="14" />
-                  </span>
-                </router-link>
-                <a
-                  v-else-if="link.href"
-                  :href="link.href"
-                  target="_blank"
-                  rel="noreferrer"
-                  class="work-link-ext"
-                >
-                  {{ link.label }}
-                  <span class="work-link-arrow" aria-hidden="true">
-                    <v-icon name="arrow-right" :size="14" />
-                  </span>
-                </a>
-              </template>
             </div>
           </div>
         </div>

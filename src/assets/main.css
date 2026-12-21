@@ -1085,6 +1085,44 @@ main.shell {
   gap: 18px;
 }
 
+.work-deep-card-linked {
+  position: relative;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.work-deep-card-linked:hover {
+  border-color: var(--vk-border-strong);
+}
+
+.work-card-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.work-deep-card-linked:has(.work-card-hit:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.work-card-hit:focus {
+  outline: none;
+}
+
+.work-deep-card a:not(.work-card-hit),
+.work-deep-card button,
+.work-deep-card [role='button'],
+.work-deep-card input,
+.work-deep-card select,
+.work-deep-card textarea {
+  position: relative;
+  z-index: 2;
+}
+
 .work-deep-card h2 {
   margin-top: 10px;
   font-size: 18px;
@@ -1144,45 +1182,7 @@ main.shell {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-}
-
-.work-links-row {
-  display: flex;
-  gap: 12px;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.work-link-primary,
-.work-link-ext {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.work-link-primary {
-  color: var(--blue);
-}
-
-.work-link-ext {
-  color: var(--ink);
-}
-
-.work-link-arrow {
-  display: inline-flex;
-  animation: work-arrow-nudge 1.2s ease-in-out infinite;
-}
-
-@keyframes work-arrow-nudge {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(3px);
-  }
 }
 
 /* Collection / Open Source Bookmarks */
@@ -2188,6 +2188,7 @@ main.shell {
   .site-header,
   .site-footer,
   .dossier-card-hit,
+  .work-card-hit,
   .dossier-icon-row,
   .api-banner {
     display: none !important;

@@ -1,5 +1,4 @@
 export interface WorkLink {
-  label: string
   to?: string
   href?: string
 }
@@ -33,7 +32,7 @@ export const works: EngineeringWork[] = [
     ],
     proof: 'Zero external UI/icon runtime dependencies · Warm Studio Light × Obsidian Dark',
     stack: ['Vue 3.5', 'Design Tokens', 'SVG Sanitizer', 'Vitest'],
-    links: [{ label: '去看看', href: 'https://github.com/skyiimaple/vork-ui' }],
+    links: [{ href: 'https://github.com/skyiimaple/vork-ui' }],
   },
   {
     id: 'agent-12-steps',
@@ -50,7 +49,7 @@ export const works: EngineeringWork[] = [
     ],
     proof: '01 State Machine → 02 MCP → 04 Memory → 06 Docker Sandbox → 08 Approval → 10 Eval',
     stack: ['Python', 'MCP', 'Docker', 'Playwright', 'Eval Trace'],
-    links: [{ label: '去看看', to: '/posts/agent-engineering-12-steps' }],
+    links: [{ to: '/posts/agent-engineering-12-steps' }],
   },
   {
     id: 'toolbox-pickone',
@@ -68,7 +67,7 @@ export const works: EngineeringWork[] = [
     proof:
       'https://tools.vorkweb.cn/ · 92 client-first tools + Jev playground + PickOne mini-program',
     stack: ['Vue 3', 'Taro', 'Jev'],
-    links: [{ label: '去看看', href: 'https://tools.vorkweb.cn/' }],
+    links: [{ href: 'https://tools.vorkweb.cn/' }],
   },
 ]
 

@@ -12,7 +12,7 @@ Vue 3 + Vite 应用，保留现有 shadcn-vue 组件和界面。
 
 固定教程、学习资料和面试 HTML 不再打进前端发布包，也不写入文章库。文件仍在 praxis 文件存储库，由管理后台查看。公开博客不再提供「资料库」和「专题」菜单，也不再提供 `/library` 与 `/learn` 页面，包括 `/learn/tools` 和 `/learn/ai-agent-app-from-zero`。旧地址 `/learning/*`、`/interview/*`、`/images/*`、`/assets/*` 不再转到阅读页。
 
-作品页「Agent 工程师 · 12 步实战体系」的「去看看」打开原来的文章地址 `/posts/agent-engineering-12-steps`。正文通过现有文件库接口读取 `content/agent-engineering/interpretation.md`，不写入文章列表，也不恢复资料库或学习章节页。
+作品页每张卡片整张可点，跳到原来的作品地址：vork-ui 打开 `https://github.com/skyiimaple/vork-ui`，「Agent 工程师 · 12 步实战体系」打开 `/posts/agent-engineering-12-steps`，工具箱打开 `https://tools.vorkweb.cn/`。正文通过现有文件库接口读取 `content/agent-engineering/interpretation.md`，不写入文章列表，也不恢复资料库或学习章节页。
 
 文章正文里的图片如果仍使用 `/images/...`、`/learning/...` 这类站内路径，会改写成文件接口上的图片地址，避免配图丢失。文档链接保持原样，不再打开公开阅读页。
 
