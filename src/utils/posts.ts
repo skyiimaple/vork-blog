@@ -3,6 +3,7 @@ import hljs from 'highlight.js/lib/common'
 import { Marked } from 'marked'
 import { parse } from 'yaml'
 import type { BlogContentType, BlogPostSource, BlogPostStatus } from '@/api/blog-types'
+import { rewriteLibraryHtml } from '@/utils/library-links'
 
 export interface BlogPost {
   id: number
@@ -155,11 +156,11 @@ export function renderPost(body: string): RenderedPost {
     const doc = new DOMParser().parseFromString(sanitized, 'text/html')
     for (const image of doc.querySelectorAll('img[src]')) {
       const source = image.getAttribute('src')!
-      if (source.startsWith('/') && !source.startsWith('//')) {
+      if (source.startsWith('/') && !source.startsWith('//') && !source.startsWith('/api/')) {
         image.setAttribute('src', `${import.meta.env.BASE_URL}${source.slice(1)}`)
       }
     }
-    return doc.body.innerHTML
+    return rewriteLibraryHtml(doc.body.innerHTML)
   }
 
   const rawChunks = splitSvgDirectives(body)

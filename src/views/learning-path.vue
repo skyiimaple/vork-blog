@@ -59,7 +59,7 @@ const rendered = computed(() => {
 const headings = computed(() => rendered.value?.headings.filter((h) => h.level === 2) ?? [])
 
 watchEffect(() => {
-  document.title = `${chapter.value?.title ?? '资料不存在'} · ${siteConfig.title}`
+  document.title = `${failed.value ? '学习资料载入失败' : (chapter.value?.title ?? '资料不存在')} · ${siteConfig.title}`
 })
 
 watch(

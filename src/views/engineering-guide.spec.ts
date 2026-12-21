@@ -11,11 +11,41 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+function libraryMarkdown(url: string) {
+  const path = String(url)
+  if (path.includes('/library/content/agent-engineering/getting-started.md')) {
+    return '# 开始之前\n\n## 环境\n\n[下载完整练习工程 ZIP](/learning/agent-engineering/agent-engineering-labs.zip)\n\n## 约定\n\n本地实验。'
+  }
+  if (path.includes('/library/content/agent-engineering/01-state-machine.md')) {
+    return '# 01 · 架构和状态机\n\n## 状态\n\n把任务拆成状态。'
+  }
+  if (path.includes('/library/content/agent-engineering/interpretation.md')) {
+    return '# 读懂 Agent 工程师 12 步学习路线\n\n## 路线\n\n[开始练习](/learn/engineering/getting-started)'
+  }
+  return undefined
+}
+
 async function open(path: string) {
   const pinia = createPinia()
   setActivePinia(pinia)
   vi.stubGlobal('scrollTo', vi.fn())
-  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (url: string) => {
+      const body = libraryMarkdown(String(url))
+      if (!body)
+        return {
+          ok: false,
+          status: 404,
+          clone() {
+            return this
+          },
+          json: async () => ({ message: '文件不存在' }),
+          text: async () => '',
+        }
+      return { ok: true, status: 200, text: async () => body }
+    }),
+  )
   await router.push(path)
   wrapper = mount(RouterView, { attachTo: document.body, global: { plugins: [pinia, router] } })
   await flushPromises()
@@ -32,6 +62,7 @@ it('offers the engineering course as a whole-card link and indexes its individua
   const entries = buildSearchEntries([])
   expect(entries.some((entry) => entry.href === '/learn/engineering/10-evaluation')).toBe(true)
   expect(entries.some((entry) => entry.href === '/posts/agent-engineering-12-steps')).toBe(true)
+  expect(entries.some((entry) => entry.href === '/library')).toBe(true)
 })
 
 it('gives each engineering resource a distinct decorative icon without changing its destination', async () => {
@@ -43,12 +74,14 @@ it('gives each engineering resource a distinct decorative icon without changing 
   expect(icons.every((icon) => icon.attributes('aria-hidden') === 'true')).toBe(true)
 })
 
-it('reads the course without the article API, navigates lessons and shows unknown-document feedback', async () => {
+it('reads the course from the file library API, navigates lessons and shows unknown-document feedback', async () => {
   const page = await open('/learn/engineering/getting-started')
   await vi.waitFor(() => expect(page.find('h1').text()).toContain('开始之前'))
-  expect(fetch).not.toHaveBeenCalled()
+  expect(fetch).toHaveBeenCalled()
   expect(
-    page.find('a[href="/learning/agent-engineering/agent-engineering-labs.zip"]').exists(),
+    page
+      .find('a[href="/library/p/learning/agent-engineering/agent-engineering-labs.zip"]')
+      .exists(),
   ).toBe(true)
   const trigger = page.get('[role="combobox"][aria-label="选择学习章节"]')
   expect(trigger.element.tagName).toBe('BUTTON')
@@ -65,7 +98,6 @@ it('reads the course without the article API, navigates lessons and shows unknow
   await flushPromises()
   await vi.waitFor(() => expect(page.find('h1').text()).toContain('架构和状态机'))
   expect(page.findAll('h1')).toHaveLength(1)
-  expect(fetch).not.toHaveBeenCalled()
   await router.push('/learn/engineering/missing')
   await flushPromises()
   await vi.waitFor(() => expect(page.text()).toContain('这条小路，还没有记录'))
@@ -84,9 +116,9 @@ it('expands and collapses the mobile outline using the shared component', async 
   expect(page.get('button[aria-label="展开本篇目录"]').attributes('aria-expanded')).toBe('false')
 })
 
-it('opens the interpretation at an article URL without waiting for the server', async () => {
+it('opens the interpretation at an article URL from the file library', async () => {
   const page = await open('/posts/agent-engineering-12-steps')
   await vi.waitFor(() => expect(page.find('h1').text()).toContain('12 步'))
   expect(page.find('a[href="/learn/engineering/getting-started"]').exists()).toBe(true)
-  expect(fetch).not.toHaveBeenCalled()
+  expect(fetch).toHaveBeenCalled()
 })

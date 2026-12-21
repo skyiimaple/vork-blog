@@ -1,3 +1,5 @@
+import { fetchLibraryText, FileNotFoundError } from '@/api/files'
+
 export const learningChapters = [
   {
     slug: 'overview',
@@ -31,17 +33,14 @@ export const learningChapters = [
   },
 ] as const
 
-const sources = import.meta.glob(
-  ['../content/agent-route/*.md', '!../content/agent-route/README.md'],
-  {
-    query: '?raw',
-    import: 'default',
-  },
-) as Record<string, () => Promise<string>>
-
 export async function getLearningChapter(slug: string) {
   const chapter = learningChapters.find((item) => item.slug === slug)
   if (!chapter) return undefined
-  const body = await sources[`../content/agent-route/${chapter.slug}.md`]?.()
-  return body ? { ...chapter, body } : undefined
+  try {
+    const body = await fetchLibraryText(`content/agent-route/${chapter.slug}.md`)
+    return body ? { ...chapter, body } : undefined
+  } catch (reason) {
+    if (reason instanceof FileNotFoundError) return undefined
+    throw reason
+  }
 }

@@ -2,6 +2,15 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { siteConfig } from '../config'
 import { applyPageMeta } from '@/composables/use-page-meta'
 
+function libraryRedirect(prefix: string, pathMatch: unknown) {
+  const rest = Array.isArray(pathMatch)
+    ? pathMatch.join('/')
+    : typeof pathMatch === 'string'
+      ? pathMatch
+      : ''
+  return rest ? `/library/p/${prefix}/${rest}` : `/library?folder=${prefix}`
+}
+
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -37,6 +46,37 @@ export const router = createRouter({
       path: '/learn',
       component: () => import('../views/learn.vue'),
       meta: { title: '专题', description: '系统学习专题与工程实践路线。' },
+    },
+    {
+      path: '/library',
+      component: () => import('../views/library.vue'),
+      meta: { title: '资料库', description: '浏览已公开的学习资料、面试手册、图示与附件。' },
+    },
+    {
+      path: '/library/files/:id',
+      component: () => import('../views/library-file.vue'),
+      meta: { title: '资料' },
+    },
+    {
+      path: '/library/p/:pathMatch(.*)*',
+      component: () => import('../views/library-file.vue'),
+      meta: { title: '资料' },
+    },
+    {
+      path: '/learning/:pathMatch(.*)*',
+      redirect: (to) => libraryRedirect('learning', to.params.pathMatch),
+    },
+    {
+      path: '/interview/:pathMatch(.*)*',
+      redirect: (to) => libraryRedirect('interview', to.params.pathMatch),
+    },
+    {
+      path: '/images/:pathMatch(.*)*',
+      redirect: (to) => libraryRedirect('images', to.params.pathMatch),
+    },
+    {
+      path: '/assets/:pathMatch(.*)*',
+      redirect: (to) => libraryRedirect('assets', to.params.pathMatch),
     },
     {
       path: '/learn/docs/:doc',
@@ -109,6 +149,7 @@ router.afterEach((to) => {
     to.path.startsWith('/learn/docs/') ||
     to.path.startsWith('/learn/roadmap/') ||
     to.path.startsWith('/learn/engineering/') ||
+    to.path.startsWith('/library/') ||
     to.path === '/posts/agent-engineering-12-steps' ||
     (to.path.startsWith('/posts/') && to.path !== '/posts')
   )

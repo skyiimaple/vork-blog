@@ -1,6 +1,0 @@
-# Explicit tested direct dependencies. Python 3.11+.
-# MCP 1.x maintenance API is deliberately pinned; do not replace with v2 without migration.
-mcp==1.28.0
-playwright==1.55.0
-pydantic==2.11.9
-pydantic-settings==2.10.1

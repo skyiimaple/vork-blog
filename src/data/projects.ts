@@ -1,4 +1,4 @@
-import raw from '../content/projects.json'
+import raw from './projects.json'
 
 export interface OpenSourceProject {
   name: string
