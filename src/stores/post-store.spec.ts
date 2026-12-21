@@ -106,6 +106,20 @@ it('marks missing slugs without treating them as transport errors', async () => 
   expect(store.detailError).toBe('')
 })
 
+it('loads a requested tools-topic page and keeps the catalog total', async () => {
+  fetchPosts.mockResolvedValue({
+    list: [sample],
+    pageIndex: 2,
+    pageSize: 20,
+    total: 41,
+  })
+  const store = usePostStore()
+  await store.loadTopicPosts(2)
+  expect(fetchPosts).toHaveBeenCalledWith({ pageIndex: 2, pageSize: 20 })
+  expect(store.topicPosts).toEqual([sample])
+  expect(store.topicPage.total).toBe(41)
+})
+
 it('clears listing errors during retry', async () => {
   fetchPosts.mockRejectedValueOnce(new Error('文章加载超时，请稍后重试。'))
   const store = usePostStore()

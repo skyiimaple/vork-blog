@@ -51,6 +51,8 @@ export const usePostStore = defineStore('posts', () => {
 
   const searchHits = ref<BlogPost[]>([])
   const topicPosts = ref<BlogPost[]>([])
+  const topicPage = ref({ pageIndex: 1, pageSize: 20, total: 0 })
+  const topicLoading = ref(false)
 
   const categoryNames = computed(() =>
     categories.value.length ? categories.value.map((item) => item.name) : seenCategories.value,
@@ -69,6 +71,7 @@ export const usePostStore = defineStore('posts', () => {
   let homeSeq = 0
   let detailSeq = 0
   let searchSeq = 0
+  let topicSeq = 0
 
   async function loadCategories() {
     try {
@@ -227,19 +230,33 @@ export const usePostStore = defineStore('posts', () => {
         pageSize,
       })
       if (seq !== searchSeq) return
-      searchHits.value = page.list
+      searchHits.value = page.list.filter((post) =>
+        matchesPostQuery(post, { q: q.trim() || undefined }),
+      )
     } catch {
       if (seq !== searchSeq) return
       searchHits.value = []
     }
   }
 
-  async function loadTopicPosts() {
+  async function loadTopicPosts(pageIndex = 1) {
+    const seq = ++topicSeq
+    topicLoading.value = true
     try {
-      const page = await fetchPosts({ pageIndex: 1, pageSize: 20 })
+      const page = await fetchPosts({ pageIndex, pageSize: 20 })
+      if (seq !== topicSeq) return
       topicPosts.value = page.list
+      topicPage.value = {
+        pageIndex: page.pageIndex,
+        pageSize: page.pageSize,
+        total: page.total,
+      }
     } catch {
+      if (seq !== topicSeq) return
       topicPosts.value = []
+      topicPage.value = { pageIndex, pageSize: 20, total: 0 }
+    } finally {
+      if (seq === topicSeq) topicLoading.value = false
     }
   }
 
@@ -268,6 +285,8 @@ export const usePostStore = defineStore('posts', () => {
     detailMissing,
     searchHits,
     topicPosts,
+    topicPage,
+    topicLoading,
     loadCategories,
     loadListing,
     loadHome,
