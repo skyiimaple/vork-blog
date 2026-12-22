@@ -60,6 +60,38 @@ it('loads a filtered page and keeps the accurate total', async () => {
   expect(store.listing.items).toEqual([sample])
   expect(store.listing.total).toBe(37)
   expect(store.listingError).toBe('')
+  expect(store.listingReady).toBe(true)
+})
+
+it('keeps the listing ready while a later filter reload is in flight', async () => {
+  fetchPosts.mockResolvedValueOnce({
+    list: [sample],
+    pageIndex: 1,
+    pageSize: 12,
+    total: 1,
+  })
+  const store = usePostStore()
+  await store.loadListing({ pageIndex: 1, pageSize: 12 })
+
+  let release: (value: {
+    list: BlogPost[]
+    pageIndex: number
+    pageSize: number
+    total: number
+  }) => void
+  fetchPosts.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = resolve
+      }),
+  )
+  const pending = store.loadListing({ pageIndex: 1, pageSize: 12, category: '开发记录' })
+  expect(store.listingLoading).toBe(true)
+  expect(store.listingReady).toBe(true)
+  expect(store.listing.items).toEqual([sample])
+  release!({ list: [sample], pageIndex: 1, pageSize: 12, total: 1 })
+  await pending
+  expect(store.listingLoading).toBe(false)
 })
 
 it('applies local query matching when a page still contains unrelated posts', async () => {

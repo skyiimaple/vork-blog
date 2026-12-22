@@ -104,7 +104,7 @@ watch(
     </header>
 
     <api-status
-      :loading="postStore.archiveLoading"
+      :loading="postStore.archiveLoading && !postStore.archiveReady"
       :error="postStore.archiveError"
       loading-text="正在加载归档…"
       @retry="load"

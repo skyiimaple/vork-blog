@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { watchDebounced } from '@vueuse/core'
-import { VButton, VIcon, VInput, VPagination } from 'vork-ui'
+import { VButton, VIcon, VInput, VPagination, VSelect, type VSelectOption } from 'vork-ui'
 import ApiStatus from '@/components/api-status.vue'
 import PostBadges from '@/components/post-badges.vue'
 import { isContentType, type BlogContentType } from '@/api/blog-types'
@@ -29,7 +29,7 @@ const pageTags = computed(() => {
   return [...tags]
 })
 
-const contentTypeOptions: { value: '' | BlogContentType; label: string }[] = [
+const contentTypeOptions: VSelectOption[] = [
   { value: '', label: '全部类型' },
   { value: 'DEEP_DIVE', label: CONTENT_TYPE_LABELS.DEEP_DIVE },
   { value: 'AI_BRIEF', label: CONTENT_TYPE_LABELS.AI_BRIEF },
@@ -99,8 +99,9 @@ function setCategory(item: string) {
   syncRoute()
 }
 
-function setContentType(item: '' | BlogContentType) {
-  contentType.value = item
+function setContentType(item: string | number) {
+  const next = String(item)
+  contentType.value = isContentType(next) ? next : ''
   pageIndex.value = 1
   syncRoute()
 }
@@ -157,7 +158,11 @@ watchDebounced(
       <router-link class="stream-link" to="/archives">按时间翻阅 →</router-link>
     </header>
 
-    <api-status :loading="postStore.listingLoading" :error="postStore.listingError" @retry="load" />
+    <api-status
+      :loading="postStore.listingLoading && !postStore.listingReady"
+      :error="postStore.listingError"
+      @retry="load"
+    />
 
     <div class="posts-layout">
       <div>
@@ -173,38 +178,37 @@ watchDebounced(
               {{ item }}
             </v-button>
           </div>
-          <label class="search-field">
-            <v-input
-              id="article-search"
-              v-model="search"
+          <div class="filter-tools">
+            <v-select
+              id="article-type"
+              class="type-field"
+              :model-value="contentType"
+              :options="contentTypeOptions"
               size="sm"
-              prefix-icon="search"
-              aria-label="搜索文章内容"
-              placeholder="找一篇文章"
-              clearable
+              aria-label="内容类型"
+              @update:model-value="setContentType"
             />
-          </label>
-        </div>
-
-        <div class="filter-tabs content-type-tabs" aria-label="内容类型">
-          <v-button
-            v-for="item in contentTypeOptions"
-            :key="item.label"
-            variant="ghost"
-            size="sm"
-            :class="{ active: contentType === item.value }"
-            @click="setContentType(item.value)"
-          >
-            {{ item.label }}
-          </v-button>
-          <v-button
-            variant="ghost"
-            size="sm"
-            :class="{ active: featuredOnly }"
-            @click="toggleFeatured"
-          >
-            仅看精选
-          </v-button>
+            <label class="search-field">
+              <v-input
+                id="article-search"
+                v-model="search"
+                size="sm"
+                prefix-icon="search"
+                aria-label="搜索文章内容"
+                placeholder="找一篇文章"
+                clearable
+              />
+            </label>
+            <v-button
+              variant="ghost"
+              size="sm"
+              class="featured-filter"
+              :class="{ active: featuredOnly }"
+              @click="toggleFeatured"
+            >
+              仅看精选
+            </v-button>
+          </div>
         </div>
 
         <div v-if="selectedTag" class="active-tag-bar">
@@ -251,7 +255,7 @@ watchDebounced(
           </router-link>
         </div>
 
-        <div v-else-if="!postStore.listingLoading && !postStore.listingError" class="empty-state">
+        <div v-else-if="postStore.listingReady && !postStore.listingError" class="empty-state">
           <v-icon name="search" :size="25" />
           <h2>没有找到这篇记录</h2>
           <p>换个关键词，或者查看全部文章。</p>

@@ -478,7 +478,8 @@ main.shell {
   flex-wrap: wrap;
 }
 
-.filter-tabs button {
+.filter-tabs button,
+.featured-filter {
   padding: 5px 12px;
   height: 32px;
   border-radius: 9999px;
@@ -489,15 +490,34 @@ main.shell {
   border: 1px solid var(--line);
 }
 
-.filter-tabs button:hover {
+.featured-filter {
+  height: 30px;
+  flex: 0 0 auto;
+}
+
+.filter-tabs button:hover,
+.featured-filter:hover {
   border-color: var(--vk-border-strong);
   color: var(--navy);
 }
 
-.filter-tabs button.active {
+.filter-tabs button.active,
+.featured-filter.active {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--vk-text-inverse);
+}
+
+.filter-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.type-field {
+  width: 132px;
+  flex: 0 0 132px;
 }
 
 .search-field {
@@ -2134,8 +2154,13 @@ main.shell {
     flex-direction: column;
   }
 
-  .search-field {
+  .filter-tools {
     width: 100%;
+  }
+
+  .search-field {
+    flex: 1 1 auto;
+    width: auto;
   }
 
   .case-card {
@@ -2268,7 +2293,6 @@ main.shell {
   border-left: 3px solid #0e7490;
 }
 
-.content-type-tabs,
 .archive-year-tabs {
   margin-bottom: 14px;
 }

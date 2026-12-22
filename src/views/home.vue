@@ -35,7 +35,11 @@ watch(selectedCategory, () => {
 <template>
   <div class="desk-shell">
     <div class="main-stream">
-      <api-status :loading="postStore.homeLoading" :error="postStore.homeError" @retry="reload" />
+      <api-status
+        :loading="postStore.homeLoading && !postStore.homeReady"
+        :error="postStore.homeError"
+        @retry="reload"
+      />
 
       <section v-if="postStore.featuredPosts.length">
         <div class="stream-head">

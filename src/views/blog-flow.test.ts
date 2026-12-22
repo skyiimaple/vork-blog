@@ -75,13 +75,16 @@ beforeEach(() => {
       updatedAt: '',
     },
   ])
-  fetchPosts.mockImplementation(async (query: { q?: string; category?: string } = {}) => {
-    if (query.q && !posts[0]!.title.includes(query.q) && !posts[0]!.summary.includes(query.q)) {
-      return pageOf([])
-    }
-    if (query.category && query.category !== posts[0]!.category) return pageOf([])
-    return pageOf(posts)
-  })
+  fetchPosts.mockImplementation(
+    async (query: { q?: string; category?: string; contentType?: string } = {}) => {
+      if (query.q && !posts[0]!.title.includes(query.q) && !posts[0]!.summary.includes(query.q)) {
+        return pageOf([])
+      }
+      if (query.category && query.category !== posts[0]!.category) return pageOf([])
+      if (query.contentType && query.contentType !== posts[0]!.contentType) return pageOf([])
+      return pageOf(posts)
+    },
+  )
   fetchPost.mockImplementation(async (slug: string) => {
     const post = posts.find((item) => item.slug === slug)
     if (!post) throw new PostNotFoundError()
@@ -214,5 +217,65 @@ it('filters by category from the article listing', async () => {
   await target!.trigger('click')
   await flushPromises()
   expect(fetchPosts).toHaveBeenCalledWith(expect.objectContaining({ category: '开发记录' }))
+  expect(wrapper.text()).toContain('Jev 介绍与使用')
+})
+
+it('keeps the current article list visible while category filters reload', async () => {
+  const router = createTestRouter()
+  await router.push('/posts')
+  await router.isReady()
+  wrapper = mount(Posts, { global: { plugins: [createPinia(), router] } })
+  await flushPromises()
+  expect(wrapper.findAll('.article-row')).toHaveLength(1)
+
+  let release: (value: ReturnType<typeof pageOf>) => void = () => undefined
+  fetchPosts.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = resolve
+      }),
+  )
+  const target = wrapper
+    .findAll('.filter-tabs button')
+    .find((button) => button.text() === '开发记录')
+  await target!.trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).not.toContain('正在加载文章')
+  expect(wrapper.findAll('.article-row')).toHaveLength(1)
+  expect(wrapper.text()).toContain('Jev 介绍与使用')
+
+  release(pageOf(posts))
+  await flushPromises()
+  expect(wrapper.findAll('.article-row')).toHaveLength(1)
+})
+
+it('filters by content type from the dropdown before search', async () => {
+  const router = createTestRouter()
+  await router.push('/posts')
+  await router.isReady()
+  wrapper = mount(Posts, {
+    attachTo: document.body,
+    global: { plugins: [createPinia(), router] },
+  })
+  await flushPromises()
+
+  const tools = wrapper.get('.filter-tools')
+  const typeField = tools.get('.type-field')
+  const searchField = tools.get('.search-field')
+  expect(
+    typeField.element.compareDocumentPosition(searchField.element) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  expect(wrapper.find('.content-type-tabs').exists()).toBe(false)
+
+  await typeField.get('button[role="combobox"]').trigger('click')
+  await flushPromises()
+  const option = [...document.body.querySelectorAll('[role="option"]')].find((item) =>
+    item.textContent?.includes('深度文章'),
+  )
+  expect(option).toBeTruthy()
+  ;(option as HTMLButtonElement).click()
+  await flushPromises()
+  expect(fetchPosts).toHaveBeenCalledWith(expect.objectContaining({ contentType: 'DEEP_DIVE' }))
   expect(wrapper.text()).toContain('Jev 介绍与使用')
 })

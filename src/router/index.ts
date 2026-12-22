@@ -62,9 +62,11 @@ export const router = createRouter({
       meta: { title: '页面不存在', description: '这条小路还没有记录。', robots: 'noindex,follow' },
     },
   ],
-  scrollBehavior(to, _from, saved) {
+  scrollBehavior(to, from, saved) {
     if (to.meta.readingShell && to.hash) return false
-    return saved || (to.hash ? { el: to.hash, top: 90 } : { top: 0 })
+    if (saved) return saved
+    if (to.path === from.path) return false
+    return to.hash ? { el: to.hash, top: 90 } : { top: 0 }
   },
 })
 

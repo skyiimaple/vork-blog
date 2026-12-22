@@ -2,6 +2,16 @@ import { expect, it } from 'vitest'
 import { router } from './index'
 import { buildSearchEntries } from '../data/search'
 
+it('keeps the scroll position when only the listing query changes', () => {
+  const behavior = router.options.scrollBehavior
+  expect(behavior).toBeTypeOf('function')
+  const to = router.resolve('/posts?category=开发记录') as Parameters<
+    NonNullable<typeof behavior>
+  >[0]
+  const from = router.resolve('/posts') as Parameters<NonNullable<typeof behavior>>[1]
+  expect(behavior!(to, from, null)).toBe(false)
+})
+
 it('resolves unknown paths to the not-found route', () => {
   const resolved = router.resolve('/this-route-does-not-exist')
   expect(resolved.matched.at(-1)?.meta.title).toBe('页面不存在')

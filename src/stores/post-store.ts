@@ -30,6 +30,7 @@ export const usePostStore = defineStore('posts', () => {
   const listing = ref<ListingState>(emptyListing(12))
   const listingLoading = ref(false)
   const listingError = ref('')
+  const listingReady = ref(false)
 
   const featuredPosts = ref<BlogPost[]>([])
   const deepDives = ref<BlogPost[]>([])
@@ -96,6 +97,7 @@ export const usePostStore = defineStore('posts', () => {
         total: page.total,
         query: { ...query, pageIndex: page.pageIndex, pageSize: page.pageSize },
       }
+      listingReady.value = true
     } catch (reason) {
       if (seq !== listingSeq) return
       listing.value = {
@@ -243,6 +245,7 @@ export const usePostStore = defineStore('posts', () => {
     listing,
     listingLoading,
     listingError,
+    listingReady,
     featuredPosts,
     deepDives,
     briefs,
