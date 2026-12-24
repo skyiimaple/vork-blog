@@ -1,3 +1,4 @@
+import axios, { type AxiosResponse } from 'axios'
 import { unwrap, type Envelope } from './response'
 
 export class ApiError extends Error {
@@ -33,31 +34,42 @@ export function requestTargets(path: string): string[] {
   return [`${base}${path}`]
 }
 
+function errorCode(reason: unknown): string {
+  if (axios.isAxiosError(reason) && reason.code) return reason.code
+  return reason && typeof reason === 'object' && 'code' in reason ? String(reason.code) : ''
+}
+
 function errorName(reason: unknown): string {
   return reason && typeof reason === 'object' && 'name' in reason ? String(reason.name) : ''
 }
 
 export async function requestBlog<T>(path: string, notFoundMessage?: string): Promise<T> {
   const targets = requestTargets(path)
-  let response: Response | undefined
+  let response: AxiosResponse<Envelope<T>> | undefined
   for (const [index, target] of targets.entries()) {
     try {
-      response = await fetch(target, { signal: AbortSignal.timeout(8000) })
+      response = await axios.get<Envelope<T>>(target, {
+        timeout: 8000,
+        validateStatus: () => true,
+      })
       break
     } catch (reason) {
       if (index < targets.length - 1) continue
+      const code = errorCode(reason)
       const name = errorName(reason)
-      if (name === 'TimeoutError') throw new Error('文章加载超时，请稍后重试。')
-      if (name === 'AbortError') throw new Error('文章加载已取消，请重试。')
+      if (code === 'ECONNABORTED' || code === 'ETIMEDOUT' || name === 'TimeoutError') {
+        throw new Error('文章加载超时，请稍后重试。')
+      }
+      if (code === 'ERR_CANCELED' || name === 'AbortError' || name === 'CanceledError') {
+        throw new Error('文章加载已取消，请重试。')
+      }
       throw new Error('暂时无法连接文章服务，请检查网络后重试。')
     }
   }
-  if (!response) throw new Error('暂时无法连接文章服务，请稍后重试。')
+  if (!response) throw new Error('暂时无法连接文章服务，请检查网络后重试。')
 
-  let payload: Envelope<T> | undefined
-  try {
-    payload = (await response.json()) as Envelope<T>
-  } catch {
+  const payload = response.data
+  if (!payload || typeof payload !== 'object') {
     if (response.status === 404) throw new PostNotFoundError(notFoundMessage)
     throw new Error('文章暂时加载不到。博客接口返回了错误。')
   }
@@ -65,8 +77,9 @@ export async function requestBlog<T>(path: string, notFoundMessage?: string): Pr
   if (response.status === 404) {
     throw new PostNotFoundError(payload.message || notFoundMessage || '文章不存在')
   }
-  if (!response.ok)
+  if (response.status < 200 || response.status >= 300) {
     throw new ApiError(payload.message || '文章暂时加载不到。博客接口返回了错误。', response.status)
+  }
   return unwrap(payload)
 }
 

@@ -1,9 +1,10 @@
+import axios from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchCategories, fetchPost, fetchPosts, mapPost } from './posts'
 import { PostNotFoundError } from './client'
 
 afterEach(() => {
-  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   vi.unstubAllEnvs()
 })
 
@@ -64,19 +65,17 @@ describe('mapPost', () => {
 
 function pageResponse(list: unknown[], total = list.length) {
   return {
-    ok: true,
     status: 200,
-    json: async () => ({
+    data: {
       success: true,
       data: { list, pageIndex: 1, pageSize: 12, total },
-    }),
+    },
   }
 }
 
 it('requests a single filtered page instead of collecting the full catalog', async () => {
   vi.stubEnv('VITE_BLOG_API_BASE', '')
-  const fetch = vi.fn().mockResolvedValue(pageResponse([summary], 42))
-  vi.stubGlobal('fetch', fetch)
+  const get = vi.spyOn(axios, 'get').mockResolvedValue(pageResponse([summary], 42))
   const page = await fetchPosts({
     pageIndex: 1,
     pageSize: 12,
@@ -88,25 +87,24 @@ it('requests a single filtered page instead of collecting the full catalog', asy
   expect(page.total).toBe(42)
   expect(page.list).toHaveLength(1)
   expect(page.list[0]?.body).toBe('')
-  expect(fetch).toHaveBeenCalledTimes(1)
-  expect(String(fetch.mock.calls[0]?.[0])).toContain('/api/v1/posts?')
-  expect(String(fetch.mock.calls[0]?.[0])).toContain('contentType=AI_BRIEF')
-  expect(String(fetch.mock.calls[0]?.[0])).toContain('category=')
-  expect(String(fetch.mock.calls[0]?.[0])).toContain('featured=true')
+  expect(get).toHaveBeenCalledTimes(1)
+  expect(String(get.mock.calls[0]?.[0])).toContain('/api/v1/posts?')
+  expect(String(get.mock.calls[0]?.[0])).toContain('contentType=AI_BRIEF')
+  expect(String(get.mock.calls[0]?.[0])).toContain('category=')
+  expect(String(get.mock.calls[0]?.[0])).toContain('featured=true')
 })
 
 it('falls back to the same-origin gateway when the configured domain cannot connect', async () => {
   vi.stubEnv('VITE_BLOG_API_BASE', 'https://api.vorkweb.cn')
-  const fetch = vi
-    .fn()
-    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  const get = vi
+    .spyOn(axios, 'get')
+    .mockRejectedValueOnce(new TypeError('Network Error'))
     .mockResolvedValueOnce(pageResponse([], 0))
-  vi.stubGlobal('fetch', fetch)
   await expect(fetchPosts({ pageIndex: 1, pageSize: 12 })).resolves.toMatchObject({
     list: [],
     total: 0,
   })
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+  expect(get.mock.calls.map(([url]) => url)).toEqual([
     'https://api.vorkweb.cn/api/v1/posts?pageIndex=1&pageSize=12',
     '/api/v1/posts?pageIndex=1&pageSize=12',
   ])
@@ -114,41 +112,37 @@ it('falls back to the same-origin gateway when the configured domain cannot conn
 
 it('distinguishes request timeout from connection failure', async () => {
   vi.stubEnv('VITE_BLOG_API_BASE', '')
-  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError')))
+  vi.spyOn(axios, 'get').mockRejectedValue(Object.assign(new Error('timeout'), { code: 'ECONNABORTED' }))
   await expect(fetchPosts()).rejects.toThrow('文章加载超时，请稍后重试。')
 })
 
 it('preserves server errors without sending a second request', async () => {
   vi.stubEnv('VITE_BLOG_API_BASE', 'https://api.vorkweb.cn')
-  const fetch = vi
-    .fn()
-    .mockResolvedValue({ ok: false, status: 500, json: async () => ({ message: '服务暂时维护' }) })
-  vi.stubGlobal('fetch', fetch)
+  const get = vi
+    .spyOn(axios, 'get')
+    .mockResolvedValue({ status: 500, data: { message: '服务暂时维护' } })
   await expect(fetchPosts()).rejects.toThrow('服务暂时维护')
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(get).toHaveBeenCalledTimes(1)
 })
 
 it('loads a post by slug and surfaces HTTP 404 as PostNotFoundError', async () => {
   vi.stubEnv('VITE_BLOG_API_BASE', '')
-  const fetch = vi
-    .fn()
+  const get = vi
+    .spyOn(axios, 'get')
     .mockResolvedValueOnce({
-      ok: true,
       status: 200,
-      json: async () => ({ success: true, data: { ...summary, bodyMarkdown: '正文' } }),
+      data: { success: true, data: { ...summary, bodyMarkdown: '正文' } },
     })
     .mockResolvedValueOnce({
-      ok: false,
       status: 404,
-      json: async () => ({ success: false, message: '文章不存在' }),
+      data: { success: false, message: '文章不存在' },
     })
-  vi.stubGlobal('fetch', fetch)
   await expect(fetchPost('shanghai-note')).resolves.toMatchObject({
     slug: 'shanghai-note',
     body: '正文',
   })
   await expect(fetchPost('missing-slug')).rejects.toBeInstanceOf(PostNotFoundError)
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+  expect(get.mock.calls.map(([url]) => url)).toEqual([
     '/api/v1/posts/shanghai-note',
     '/api/v1/posts/missing-slug',
   ])
@@ -156,28 +150,24 @@ it('loads a post by slug and surfaces HTTP 404 as PostNotFoundError', async () =
 
 it('loads the enabled category dictionary', async () => {
   vi.stubEnv('VITE_BLOG_API_BASE', '')
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        success: true,
-        data: [
-          {
-            id: 1,
-            name: '开发记录',
-            slug: 'dev-notes',
-            description: null,
-            sortOrder: 1,
-            enabled: true,
-            createdAt: '',
-            updatedAt: '',
-          },
-        ],
-      }),
-    }),
-  )
+  vi.spyOn(axios, 'get').mockResolvedValue({
+    status: 200,
+    data: {
+      success: true,
+      data: [
+        {
+          id: 1,
+          name: '开发记录',
+          slug: 'dev-notes',
+          description: null,
+          sortOrder: 1,
+          enabled: true,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ],
+    },
+  })
   await expect(fetchCategories()).resolves.toEqual([
     expect.objectContaining({ name: '开发记录', slug: 'dev-notes' }),
   ])

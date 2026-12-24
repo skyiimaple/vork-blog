@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -9,25 +10,21 @@ let wrapper: ReturnType<typeof mount> | undefined
 
 afterEach(() => {
   wrapper?.unmount()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
 it('opens the 12-step interpretation from the file library without restoring learning pages', async () => {
   vi.stubGlobal('scrollTo', vi.fn())
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockImplementation(async (url: string) => {
-      if (String(url).includes('/library/content/agent-engineering/interpretation.md')) {
-        return {
-          ok: true,
-          status: 200,
-          text: async () =>
-            '## 路线\n\n先运行 [开始之前](/learn/engineering/getting-started) 的无密钥实验。',
-        }
+  const getMock = vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {
+    if (String(url).includes('/library/content/agent-engineering/interpretation.md')) {
+      return {
+        status: 200,
+        data: '## 路线\n\n先运行 [开始之前](/learn/engineering/getting-started) 的无密钥实验。',
       }
-      return { ok: false, status: 404, text: async () => '' }
-    }),
-  )
+    }
+    return { status: 404, data: '' }
+  })
 
   const router = createRouter({
     history: createMemoryHistory(),
@@ -45,9 +42,9 @@ it('opens the 12-step interpretation from the file library without restoring lea
   })
   await flushPromises()
 
-  expect(fetch).toHaveBeenCalledWith(
+  expect(getMock).toHaveBeenCalledWith(
     '/api/v1/library/content/agent-engineering/interpretation.md',
-    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    expect.objectContaining({ responseType: 'text', timeout: 15000 }),
   )
   expect(wrapper.get('h1').text()).toBe('读懂 Agent 工程师 12 步学习路线')
   expect(wrapper.text()).toContain('先运行')

@@ -1,20 +1,15 @@
-import { createVorkClient } from '@telosia/vork-sdk'
+import { requestBlog } from './client'
 
 const svgCache = new Map<string, string>()
-
-function getClient() {
-  const configured = (import.meta.env.VITE_BLOG_API_BASE ?? '').replace(/\/$/, '')
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:3000'
-  return createVorkClient({
-    baseUrl: `${configured || origin}/api/v1`,
-  })
-}
 
 export async function getBlogSvgMarkup(code: string): Promise<string> {
   const key = code.trim()
   const cached = svgCache.get(key)
   if (cached) return cached
-  const detail = await getClient().media.getSvg(key)
+  const detail = await requestBlog<{ sanitizedSvg: string }>(
+    `/api/v1/media/svgs/${encodeURIComponent(key)}`,
+    'SVG 动图不存在',
+  )
   svgCache.set(key, detail.sanitizedSvg)
   return detail.sanitizedSvg
 }

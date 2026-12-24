@@ -1,8 +1,9 @@
+import axios from 'axios'
 import { afterEach, expect, it, vi } from 'vitest'
 import { fetchLibraryText, FileNotFoundError, libraryUrl, sitePathToLibraryPath } from './files'
 
 afterEach(() => {
-  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 it('maps former static image paths onto the file API', () => {
@@ -17,31 +18,25 @@ it('maps former static image paths onto the file API', () => {
 })
 
 it('reads a public library file as text from the file API', async () => {
-  const fetchMock = vi.fn().mockResolvedValue({
-    ok: true,
+  const getMock = vi.spyOn(axios, 'get').mockResolvedValue({
     status: 200,
-    text: async () => '# 读懂 12 步',
+    data: '# 读懂 12 步',
   })
-  vi.stubGlobal('fetch', fetchMock)
 
   await expect(fetchLibraryText('content/agent-engineering/interpretation.md')).resolves.toBe(
     '# 读懂 12 步',
   )
-  expect(fetchMock).toHaveBeenCalledWith(
+  expect(getMock).toHaveBeenCalledWith(
     '/api/v1/library/content/agent-engineering/interpretation.md',
-    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    expect.objectContaining({ responseType: 'text', timeout: 15000 }),
   )
 })
 
 it('treats a missing library file as not found', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue({
-      ok: false,
-      status: 404,
-      text: async () => '',
-    }),
-  )
+  vi.spyOn(axios, 'get').mockResolvedValue({
+    status: 404,
+    data: '',
+  })
 
   await expect(fetchLibraryText('content/missing.md')).rejects.toBeInstanceOf(FileNotFoundError)
 })
