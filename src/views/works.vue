@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { VButton } from 'vork-ui'
-import { workCategories, works } from '@/data/works'
+import { useSiteStore } from '@/stores/site-store'
 
+const siteStore = useSiteStore()
 const selectedCategory = ref('全部')
 
+onMounted(() => {
+  void siteStore.loadWorks()
+})
+
 const filteredWorks = computed(() =>
-  works
+  siteStore.works
     .filter((work) => selectedCategory.value === '全部' || work.category === selectedCategory.value)
     .map((work) => {
       const link = work.links[0]
@@ -35,7 +40,7 @@ const filteredWorks = computed(() =>
     <div class="filter-bar works-filter-bar">
       <div class="filter-tabs" aria-label="作品分类">
         <v-button
-          v-for="item in workCategories"
+          v-for="item in siteStore.workCategories"
           :key="item"
           variant="ghost"
           :class="{ active: selectedCategory === item }"

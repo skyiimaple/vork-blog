@@ -35,23 +35,6 @@ export const works: EngineeringWork[] = [
     links: [{ href: 'https://github.com/skyiimaple/vork-ui' }],
   },
   {
-    id: 'agent-12-steps',
-    category: 'AI Agent',
-    badge: 'Engineering Labs · 12 步实战',
-    title: 'Agent 工程师 · 12 步实战体系',
-    summary:
-      '一套从零搭建「可恢复、可约束、可评测」Agent 系统的工程实验室：覆盖显式状态机、只读数据库 MCP、浏览器界面采集、Docker 沙箱与执行轨迹回归评测。',
-    metrics: ['12 个可运行实验', 'Docker 强制沙箱', '轨迹回归 Eval'],
-    bullets: [
-      '实现检查点持久化与人工审批挂起恢复（01 状态机 + 08 审批流），拒绝黑盒死循环',
-      '基于 MCP 协议构建只读数据库工具与参数/权限校验中间件（02 MCP + 07 安全）',
-      '为工具调用链建立 Trace 回放数据集与退化回归评测（10 评测 + 11 回退兜底）',
-    ],
-    proof: '01 State Machine → 02 MCP → 04 Memory → 06 Docker Sandbox → 08 Approval → 10 Eval',
-    stack: ['Python', 'MCP', 'Docker', 'Playwright', 'Eval Trace'],
-    links: [{ to: '/posts/agent-engineering-12-steps' }],
-  },
-  {
     id: 'toolbox-pickone',
     category: '效率与跨端',
     badge: '92 Tools · Taro 小程序',
@@ -73,10 +56,7 @@ export const works: EngineeringWork[] = [
 
 export const workCategories = ['全部', ...new Set(works.map((w) => w.category))]
 
-export const engineerMetrics = [
-  { value: '139+', label: 'vork-ui SVG' },
-  { value: '12 步', label: 'Agent 实验' },
-]
+export const engineerMetrics = [{ value: '139+', label: 'vork-ui SVG' }]
 
 export const techStackGroups = [
   {
@@ -116,11 +96,6 @@ export const engineeringTimeline = [
     period: '2026 — 至今',
     title: 'vork-ui 与公开站点',
     description: '发布零依赖组件库 vork-ui，并维护本博客与在线工具站。',
-  },
-  {
-    period: '2026.10',
-    title: 'Agent 工程师 12 步实战体系',
-    description: '沉淀 12 个从状态机到沙箱评测的端到端实验。',
   },
   {
     period: '过往工作经历',

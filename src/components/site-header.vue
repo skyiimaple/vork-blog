@@ -2,12 +2,13 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
-import { VButton, VIcon, VIconButton, VThemeToggle } from 'vork-ui'
+import { VButton, VIcon, VIconButton, VMotionSvg, VThemeToggle } from 'vork-ui'
 import GlobalSearch from './global-search.vue'
 import { useNavIndicator } from '@/composables/use-nav-indicator'
 import { siteConfig } from '@/config'
 import { buildSearchEntries } from '@/data/search'
 import { usePostStore } from '@/stores/post-store'
+import { useSiteStore } from '@/stores/site-store'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,7 +17,10 @@ const searchOpen = ref(false)
 const searchQuery = ref('')
 const desktopNav = ref<HTMLElement | null>(null)
 const postStore = usePostStore()
-const searchEntries = computed(() => buildSearchEntries(postStore.searchHits))
+const siteStore = useSiteStore()
+const searchEntries = computed(() =>
+  buildSearchEntries(postStore.searchHits, siteStore.works, siteStore.bookmarks),
+)
 
 const nav = [
   { path: '/', label: '首页' },
@@ -82,7 +86,12 @@ function handleKeyboard(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', handleKeyboard))
+onMounted(() => {
+  window.addEventListener('keydown', handleKeyboard)
+  void siteStore.loadProfile()
+  void siteStore.loadWorks()
+  void siteStore.loadBookmarks()
+})
 onUnmounted(() => window.removeEventListener('keydown', handleKeyboard))
 
 function go(path: string) {
@@ -124,7 +133,17 @@ function go(path: string) {
         <v-theme-toggle size="sm" />
         <a
           class="icon-link"
-          :href="siteConfig.toolboxUrl"
+          :href="siteStore.profile.uiUrl || siteConfig.uiUrl"
+          aria-label="vork-ui 组件库"
+          title="vork-ui 组件库"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <v-motion-svg name="brand-vork" :width="18" :height="18" />
+        </a>
+        <a
+          class="icon-link"
+          :href="siteStore.profile.toolboxUrl || siteConfig.toolboxUrl"
           aria-label="Maple's 工具箱"
           title="Maple's 工具箱"
           target="_blank"

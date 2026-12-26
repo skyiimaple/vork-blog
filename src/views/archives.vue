@@ -6,15 +6,21 @@ import ApiStatus from '@/components/api-status.vue'
 import PostBadges from '@/components/post-badges.vue'
 import { applyPageMeta } from '@/composables/use-page-meta'
 import { usePostStore } from '@/stores/post-store'
+import { useSiteStore } from '@/stores/site-store'
+import { formatArchiveDateTime } from '@/utils/posts'
 
 const PAGE_SIZE = 20
 const route = useRoute()
 const router = useRouter()
 const postStore = usePostStore()
+const siteStore = useSiteStore()
 const pageIndex = ref(1)
 const year = ref('')
 
 const years = computed(() => {
+  if (postStore.archiveYears.length) {
+    return postStore.archiveYears.map((item) => String(item.year))
+  }
   const current = new Date().getFullYear()
   return [current, current - 1, current - 2, current - 3].map(String)
 })
@@ -80,6 +86,8 @@ function onPageChange(payload: { pageIndex: number }) {
 
 onMounted(() => {
   void postStore.loadCategories()
+  void postStore.loadArchiveYears()
+  void siteStore.loadBlogConfig()
 })
 
 watch(
@@ -98,7 +106,7 @@ watch(
       <div>
         <span class="page-eyebrow">TIME ARCHIVES</span>
         <h1>文章时间归档</h1>
-        <p>按年份分页翻阅写作与技术复盘，目录由服务端分页返回。</p>
+        <p>{{ siteStore.blogConfig.archiveSubtitle }}</p>
       </div>
       <router-link class="stream-link" to="/posts">按分类浏览 →</router-link>
     </header>
@@ -140,7 +148,7 @@ watch(
               class="archive-row"
               :to="`/posts/${post.slug}`"
             >
-              <time>{{ post.date.slice(5, 10).replace('-', '.') }}</time>
+              <time>{{ formatArchiveDateTime(post.date) }}</time>
               <span class="archive-title">{{ post.title }}</span>
               <post-badges :category="post.category" :content-type="post.contentType" />
             </router-link>

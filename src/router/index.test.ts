@@ -39,7 +39,7 @@ it('does not publish the file library or the public learning section', () => {
   }
   expect(router.resolve('/collection').matched.at(-1)?.meta.title).toBe('开源书签')
   expect(router.resolve('/posts/agent-engineering-12-steps').matched.at(-1)?.path).toBe(
-    '/posts/agent-engineering-12-steps',
+    '/posts/:slug',
   )
   const hrefs = buildSearchEntries([])
   expect(hrefs.some((entry) => entry.href.startsWith('/learn') || entry.href === '/library')).toBe(

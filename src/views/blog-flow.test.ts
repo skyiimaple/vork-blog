@@ -46,7 +46,6 @@ function createTestRouter() {
     routes: [
       { path: '/', component: Home },
       { path: '/posts', component: Posts },
-      { path: '/posts/agent-engineering-12-steps', component: stub },
       { path: '/posts/:slug', component: PostDetail },
       { path: '/works', component: Works },
       { path: '/collection', component: stub },
@@ -113,6 +112,9 @@ it('renders the homepage with live posts, works, and dossier rail', async () => 
   expect(wrapper.text()).not.toContain('系统专题')
   expect(wrapper.find('a[href="/collection"]').exists()).toBe(true)
   expect(wrapper.text()).toContain('Jev 介绍与使用')
+  expect(wrapper.text()).not.toContain('AI 速递')
+  expect(wrapper.text()).not.toContain('原「开源发现」')
+  expect(wrapper.text()).toContain('2026-10-08 00:00')
   expect(wrapper.text()).toContain('vork-ui 零依赖组件与动效图标库')
   expect(wrapper.text()).not.toContain('Vork 全栈工程平台')
   expect(wrapper.text()).not.toContain('Vork Bot')
@@ -138,15 +140,15 @@ it('renders works showcase and filters by category', async () => {
   await router.isReady()
   wrapper = mount(Works, { global: { plugins: [createPinia(), router] } })
 
-  expect(wrapper.findAll('.work-deep-card')).toHaveLength(3)
-  expect(wrapper.text()).toContain('Agent 工程师 · 12 步实战体系')
+  expect(wrapper.findAll('.work-deep-card')).toHaveLength(2)
+  expect(wrapper.text()).not.toContain('Agent 工程师 · 12 步实战体系')
   expect(wrapper.text()).not.toContain('vork-ui ↗')
   expect(wrapper.text()).not.toContain('体验在线工具箱 ↗')
   expect(wrapper.text()).not.toContain('去看看')
   expect(wrapper.find('.work-links-row').exists()).toBe(false)
   expect(wrapper.find('.work-link-arrow').exists()).toBe(false)
   const workHits = wrapper.findAll('.work-card-hit')
-  expect(workHits).toHaveLength(3)
+  expect(workHits).toHaveLength(2)
   expect(wrapper.get('a[href="https://github.com/skyiimaple/vork-ui"]').attributes('href')).toBe(
     'https://github.com/skyiimaple/vork-ui',
   )
@@ -162,9 +164,7 @@ it('renders works showcase and filters by category', async () => {
   expect(wrapper.get('a[href="https://tools.vorkweb.cn/"]').attributes('aria-label')).toBe(
     '打开 Vork Toolbox & PickOne 跨端应用',
   )
-  expect(wrapper.get('a[href="/posts/agent-engineering-12-steps"]').attributes('aria-label')).toBe(
-    '查看 Agent 工程师 · 12 步实战体系',
-  )
+  expect(wrapper.find('a[href="/posts/agent-engineering-12-steps"]').exists()).toBe(false)
   expect(wrapper.find('a[href="https://github.com/skyiimaple/vork"]').exists()).toBe(false)
   const libBtn = wrapper.findAll('.filter-tabs button').find((b) => b.text() === '组件库')
   expect(libBtn).toBeTruthy()

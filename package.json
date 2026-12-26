@@ -9,7 +9,6 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "prepare:engineering": "node scripts/prepare-agent-engineering.mjs",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "vue-tsc --noEmit",
@@ -27,7 +26,7 @@
     "vue": "^3.5.0",
     "vue-router": "^4.5.0",
     "yaml": "^2.9.1",
-    "vork-ui": "npm:vork-ui@1.0.0",
+    "vork-ui": "^1.1.2",
     "axios": "^1.8.4"
   },
   "devDependencies": {

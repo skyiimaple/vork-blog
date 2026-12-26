@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { VButton, VIcon, VInput } from 'vork-ui'
-import { projectCategories, projects } from '../data/projects'
+import { useSiteStore } from '@/stores/site-store'
 
+const siteStore = useSiteStore()
 const search = ref('')
 const collectionCategory = ref('全部')
 
+onMounted(() => {
+  void siteStore.loadBookmarks()
+})
+
 const filteredProjects = computed(() =>
-  projects.filter(
+  siteStore.bookmarks.filter(
     (p) =>
       (collectionCategory.value === '全部' || p.category === collectionCategory.value) &&
       `${p.name} ${p.description} ${p.category}`
@@ -31,7 +36,7 @@ function formatAdded(date: string) {
     <header class="page-header">
       <div>
         <span class="page-eyebrow">OPEN SOURCE BOOKMARKS</span>
-        <h1>开源书签（原「开源发现」）</h1>
+        <h1>开源书签</h1>
         <p>
           日常研究与架构参考时收藏的第三方 GitHub 优秀项目；我自己的工程代表作请查看
           <router-link to="/works" class="inline-accent-link">作品页面 →</router-link>
@@ -43,7 +48,7 @@ function formatAdded(date: string) {
     <div class="collection-toolbar">
       <div class="filter-tabs" aria-label="项目分类">
         <v-button
-          v-for="item in projectCategories"
+          v-for="item in siteStore.bookmarkCategories"
           :key="item"
           variant="ghost"
           :class="{ active: collectionCategory === item }"
@@ -67,7 +72,7 @@ function formatAdded(date: string) {
     <div v-if="filteredProjects.length" class="project-grid">
       <a
         v-for="project in filteredProjects"
-        :key="project.name"
+        :key="project.url"
         class="project-card"
         :href="project.url"
         target="_blank"

@@ -8,6 +8,7 @@ import PostBadges from '@/components/post-badges.vue'
 import { isContentType, type BlogContentType } from '@/api/blog-types'
 import { applyPageMeta } from '@/composables/use-page-meta'
 import { CONTENT_TYPE_LABELS } from '@/utils/content-type'
+import { formatPostDateTime } from '@/utils/posts'
 import { usePostStore } from '@/stores/post-store'
 
 const PAGE_SIZE = 12
@@ -32,7 +33,6 @@ const pageTags = computed(() => {
 const contentTypeOptions: VSelectOption[] = [
   { value: '', label: '全部类型' },
   { value: 'DEEP_DIVE', label: CONTENT_TYPE_LABELS.DEEP_DIVE },
-  { value: 'AI_BRIEF', label: CONTENT_TYPE_LABELS.AI_BRIEF },
   { value: 'WEEKLY_DIGEST', label: CONTENT_TYPE_LABELS.WEEKLY_DIGEST },
 ]
 
@@ -77,7 +77,7 @@ function syncRoute(replace = true) {
 async function load() {
   applyPageMeta({
     title: '文章',
-    description: '按分类、内容类型与关键词浏览深度文章、AI 速递和每周汇总。',
+    description: '按分类、内容类型与关键词浏览深度文章和每周汇总。',
     path: route.fullPath,
   })
   await postStore.loadListing(listingQuery())
@@ -153,7 +153,7 @@ watchDebounced(
       <div>
         <span class="page-eyebrow">ARTICLES &amp; NOTES</span>
         <h1>文章与随记</h1>
-        <p>深度文章、每日 AI 速递与每周汇总分层展示，避免高频短讯淹没长文。</p>
+        <p>深度文章与每周汇总分层展示，方便按分类与关键词快速检索。</p>
       </div>
       <router-link class="stream-link" to="/archives">按时间翻阅 →</router-link>
     </header>
@@ -225,7 +225,6 @@ watchDebounced(
             class="article-row"
             :class="{
               'is-featured': post.featured,
-              'is-brief': post.contentType === 'AI_BRIEF',
               'is-digest': post.contentType === 'WEEKLY_DIGEST',
             }"
             :to="`/posts/${post.slug}`"
@@ -237,7 +236,10 @@ watchDebounced(
                 :featured="post.featured"
                 :source="post.source"
               />
-              <time>{{ post.date.slice(0, 10) }}</time>
+              <time>{{ formatPostDateTime(post.date) }}</time>
+              <span class="stream-stat">阅 {{ post.viewCount ?? 0 }}</span>
+              <span class="stream-stat">赞 {{ post.likeCount ?? 0 }}</span>
+              <span class="stream-stat">评 {{ post.commentCount ?? 0 }}</span>
             </div>
             <h2>{{ post.title }}</h2>
             <p>{{ post.summary }}</p>

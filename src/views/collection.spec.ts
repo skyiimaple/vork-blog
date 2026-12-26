@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { afterEach, expect, it } from 'vitest'
 import Collection from './collection.vue'
 import { buildSearchEntries } from '../data/search'
@@ -29,8 +30,10 @@ const recommendedRepositories = [
 let wrapper: ReturnType<typeof mount> | undefined
 afterEach(() => wrapper?.unmount())
 
-it('shows all practical-project repositories once and keeps existing discoveries', () => {
-  wrapper = mount(Collection)
+it('shows all practical-project repositories once and uses clean title', () => {
+  wrapper = mount(Collection, { global: { plugins: [createPinia()] } })
+  expect(wrapper.get('h1').text()).toBe('开源书签')
+  expect(wrapper.text()).not.toContain('开源发现')
   const cards = wrapper.findAll('.project-card')
   const urls = cards.map((card) => card.attributes('href')?.toLowerCase().replace(/\/$/, ''))
   for (const repository of recommendedRepositories) {
@@ -49,7 +52,7 @@ it('shows all practical-project repositories once and keeps existing discoveries
 })
 
 it('finds project directions and combines category filtering with keyword search', async () => {
-  wrapper = mount(Collection)
+  wrapper = mount(Collection, { global: { plugins: [createPinia()] } })
   const search = wrapper.get('input[aria-label="搜索开源项目"]')
   await search.setValue('RTC 语音客服')
   expect(wrapper.findAll('.project-card h2').map((card) => card.text())).toEqual([

@@ -4,18 +4,25 @@ import { VButton, VIcon } from 'vork-ui'
 import ApiStatus from '@/components/api-status.vue'
 import EngineerRail from '@/components/engineer-rail.vue'
 import PostBadges from '@/components/post-badges.vue'
-import { works } from '@/data/works'
 import { applyPageMeta } from '@/composables/use-page-meta'
 import { siteConfig } from '@/config'
 import { usePostStore } from '@/stores/post-store'
+import { useSiteStore } from '@/stores/site-store'
+import { formatPostDateTime } from '@/utils/posts'
 
 const postStore = usePostStore()
+const siteStore = useSiteStore()
 const selectedCategory = ref('全部')
 
 const categories = computed(() => ['全部', ...postStore.categoryNames])
 
 async function reload() {
-  await Promise.all([postStore.loadCategories(), postStore.loadHome(selectedCategory.value)])
+  await Promise.all([
+    postStore.loadCategories(),
+    postStore.loadHome(selectedCategory.value),
+    siteStore.loadWorks(),
+    siteStore.loadProfile(),
+  ])
 }
 
 onMounted(() => {
@@ -64,7 +71,10 @@ watch(selectedCategory, () => {
                   :featured="post.featured"
                   :source="post.source"
                 />
-                <time>{{ post.date.slice(0, 10) }}</time>
+                <time>{{ formatPostDateTime(post.date) }}</time>
+                <span class="stream-stat">阅 {{ post.viewCount ?? 0 }}</span>
+                <span class="stream-stat">赞 {{ post.likeCount ?? 0 }}</span>
+                <span class="stream-stat">评 {{ post.commentCount ?? 0 }}</span>
               </div>
               <span class="stream-row-cta">阅读 →</span>
             </div>
@@ -122,7 +132,10 @@ watch(selectedCategory, () => {
                     :featured="post.featured"
                     :source="post.source"
                   />
-                  <time>{{ post.date.slice(0, 10) }}</time>
+                  <time>{{ formatPostDateTime(post.date) }}</time>
+                  <span class="stream-stat">阅 {{ post.viewCount ?? 0 }}</span>
+                  <span class="stream-stat">赞 {{ post.likeCount ?? 0 }}</span>
+                  <span class="stream-stat">评 {{ post.commentCount ?? 0 }}</span>
                 </div>
                 <span class="stream-row-cta">阅读 →</span>
               </div>
@@ -138,46 +151,6 @@ watch(selectedCategory, () => {
           <div v-else-if="postStore.homeReady" class="empty-stream">
             <v-icon name="pen-line" :size="20" />
             <p>发布后的深度文章会显示在这里。</p>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div class="stream-head">
-          <div class="stream-title-wrap">
-            <h2>AI 速递</h2>
-            <span v-if="postStore.homeReady" class="stream-count"
-              >{{ postStore.briefs.length }} 篇</span
-            >
-          </div>
-          <router-link class="stream-link" to="/posts?contentType=AI_BRIEF">每日速递 →</router-link>
-        </div>
-        <div class="article-surface brief-surface">
-          <template v-if="postStore.briefs.length">
-            <router-link
-              v-for="post in postStore.briefs"
-              :key="post.slug"
-              class="stream-row is-brief"
-              :to="`/posts/${post.slug}`"
-            >
-              <div class="stream-row-top">
-                <div class="stream-row-meta">
-                  <post-badges
-                    :category="post.category"
-                    :content-type="post.contentType"
-                    :featured="post.featured"
-                    :source="post.source"
-                  />
-                  <time>{{ post.date.slice(0, 10) }}</time>
-                </div>
-                <span class="stream-row-cta">阅读 →</span>
-              </div>
-              <h3>{{ post.title }}</h3>
-              <p>{{ post.summary }}</p>
-            </router-link>
-          </template>
-          <div v-else-if="postStore.homeReady" class="empty-stream">
-            <p>每日 AI 速递会显示在这里，不会淹没深度文章。</p>
           </div>
         </div>
       </section>
@@ -210,7 +183,10 @@ watch(selectedCategory, () => {
                     :featured="post.featured"
                     :source="post.source"
                   />
-                  <time>{{ post.date.slice(0, 10) }}</time>
+                  <time>{{ formatPostDateTime(post.date) }}</time>
+                  <span class="stream-stat">阅 {{ post.viewCount ?? 0 }}</span>
+                  <span class="stream-stat">赞 {{ post.likeCount ?? 0 }}</span>
+                  <span class="stream-stat">评 {{ post.commentCount ?? 0 }}</span>
                 </div>
                 <span class="stream-row-cta">阅读 →</span>
               </div>
@@ -229,13 +205,13 @@ watch(selectedCategory, () => {
         <div class="stream-head">
           <div class="stream-title-wrap">
             <h2>代表工程作品</h2>
-            <span class="stream-count">0{{ works.length }}</span>
+            <span class="stream-count">0{{ siteStore.works.length }}</span>
           </div>
           <router-link class="stream-link" to="/works">完整工程档案 →</router-link>
         </div>
 
         <div class="case-stack">
-          <article v-for="work in works" :key="work.id" class="case-card">
+          <article v-for="work in siteStore.works" :key="work.id" class="case-card">
             <div>
               <div class="case-head">
                 <span class="case-badge">{{ work.category }}</span>
@@ -259,7 +235,7 @@ watch(selectedCategory, () => {
         <div class="bookmark-bar">
           <span>平时收集的优秀仓库与时间线归档：</span>
           <div class="bookmark-bar-links">
-            <router-link to="/collection">开源书签（原「开源发现」）→</router-link>
+            <router-link to="/collection">开源书签 →</router-link>
             <router-link to="/archives">年份归档 →</router-link>
           </div>
         </div>

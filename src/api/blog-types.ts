@@ -2,6 +2,13 @@ export type BlogPostStatus = 'DRAFT' | 'PUBLISHED'
 export type BlogPostSource = 'MANUAL' | 'AI'
 export type BlogContentType = 'DEEP_DIVE' | 'AI_BRIEF' | 'WEEKLY_DIGEST'
 
+export interface AdjacentPostRef {
+  slug: string
+  title: string
+  publishedAt: string | null
+  category: string
+}
+
 export interface ApiPostSummary {
   id: number
   slug: string
@@ -18,12 +25,40 @@ export interface ApiPostSummary {
   sourceUrls: string[]
   contentType: BlogContentType
   featured: boolean
+  viewCount?: number
+  likeCount?: number
+  commentCount?: number
   /** Present on older list payloads; ignored by list views. */
   bodyMarkdown?: string
 }
 
 export interface ApiPostDetail extends ApiPostSummary {
   bodyMarkdown: string
+  liked?: boolean
+  prev?: AdjacentPostRef | null
+  next?: AdjacentPostRef | null
+}
+
+export interface ArchiveYear {
+  year: number
+  count: number
+  draftCount?: number
+  hidden?: boolean
+}
+
+export interface BlogCommentItem {
+  id: number
+  postId: number
+  parentId: number | null
+  replyTo?: string
+  author: string
+  role?: string
+  content: string
+  status: 'VISIBLE' | 'PENDING' | 'HIDDEN'
+  likes: number
+  liked: boolean
+  createdAt: string
+  replies?: BlogCommentItem[]
 }
 
 export interface BlogCategory {

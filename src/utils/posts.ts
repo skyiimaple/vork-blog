@@ -2,7 +2,12 @@ import DOMPurify from 'dompurify'
 import hljs from 'highlight.js/lib/common'
 import { Marked } from 'marked'
 import { parse } from 'yaml'
-import type { BlogContentType, BlogPostSource, BlogPostStatus } from '@/api/blog-types'
+import type {
+  AdjacentPostRef,
+  BlogContentType,
+  BlogPostSource,
+  BlogPostStatus,
+} from '@/api/blog-types'
 import { rewriteLibraryHtml } from '@/utils/library-links'
 
 export interface BlogPost {
@@ -20,6 +25,26 @@ export interface BlogPost {
   sourceUrls: string[]
   contentType: BlogContentType
   featured: boolean
+  viewCount?: number
+  likeCount?: number
+  commentCount?: number
+  liked?: boolean
+  prev?: AdjacentPostRef | null
+  next?: AdjacentPostRef | null
+}
+
+export function formatPostDateTime(value: string): string {
+  if (!value) return ''
+  const match = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(value)
+  if (match) return `${match[1]} ${match[2]}`
+  return value.slice(0, 16)
+}
+
+export function formatArchiveDateTime(value: string): string {
+  if (!value) return ''
+  const match = /^\d{4}-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(value)
+  if (match) return `${match[1]}.${match[2]} ${match[3]}`
+  return value.slice(5, 10).replace('-', '.')
 }
 
 export type RenderedSegment = { kind: 'html'; html: string } | { kind: 'svg'; code: string }

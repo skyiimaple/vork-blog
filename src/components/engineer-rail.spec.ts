@@ -1,4 +1,5 @@
 import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import EngineerRail from './engineer-rail.vue'
@@ -22,7 +23,7 @@ async function mountRail() {
   })
   await router.push('/')
   await router.isReady()
-  wrapper = mount(EngineerRail, { global: { plugins: [router] } })
+  wrapper = mount(EngineerRail, { global: { plugins: [createPinia(), router] } })
   await flushPromises()
   return { rail: wrapper, router }
 }
@@ -40,7 +41,7 @@ it('shows a copyable email on the engineer rail without GitHub or toolbox icons'
   expect(rail.text()).not.toContain('@skyiimaple')
   expect(rail.text()).toContain('全栈工程师 · AI Agent')
   expect(rail.text()).toContain('139+')
-  expect(rail.text()).toContain('12 步')
+  expect(rail.text()).not.toContain('12 步')
   expect(rail.text()).not.toContain('阅读完整履历与项目拆解')
   expect(rail.find('.dossier-primary-cta').exists()).toBe(false)
   expect(rail.get('.dossier-card-hit').attributes('href')).toBe('/about')

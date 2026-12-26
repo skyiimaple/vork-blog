@@ -6,8 +6,9 @@ import type { BlogPost } from '@/utils/posts'
 const fetchPosts = vi.hoisted(() => vi.fn())
 const fetchPost = vi.hoisted(() => vi.fn())
 const fetchCategories = vi.hoisted(() => vi.fn())
+const fetchArchiveYears = vi.hoisted(() => vi.fn())
 
-vi.mock('@/api/posts', () => ({ fetchPosts, fetchPost, fetchCategories }))
+vi.mock('@/api/posts', () => ({ fetchPosts, fetchPost, fetchCategories, fetchArchiveYears }))
 
 import { usePostStore } from './post-store'
 
@@ -15,7 +16,7 @@ const sample: BlogPost = {
   id: 1,
   slug: 'jev-test',
   title: 'Jev 介绍与使用',
-  date: '2026-10-08 00:00:00',
+  date: '2026-10-08 09:30:00',
   category: '开发记录',
   tags: ['Jev'],
   summary: '调用与结构化结果',
@@ -33,6 +34,7 @@ beforeEach(() => {
   fetchPosts.mockReset()
   fetchPost.mockReset()
   fetchCategories.mockReset()
+  fetchArchiveYears.mockReset()
 })
 
 it('loads a filtered page and keeps the accurate total', async () => {
@@ -106,27 +108,32 @@ it('applies local query matching when a page still contains unrelated posts', as
   expect(store.listing.items.map((post) => post.slug)).toEqual(['jev-test'])
 })
 
-it('loads home slices by featured flag and content type', async () => {
+it('loads home slices for featured, deep dives, and weekly digests without AI_BRIEF', async () => {
   fetchPosts.mockImplementation(async (query: { featured?: boolean; contentType?: string }) => ({
     list: query.featured || query.contentType ? [sample] : [],
     pageIndex: 1,
-    pageSize: 6,
+    pageSize: 8,
     total: 1,
   }))
   const store = usePostStore()
   await store.loadHome()
   expect(fetchPosts).toHaveBeenCalledWith(expect.objectContaining({ featured: true, pageSize: 4 }))
   expect(fetchPosts).toHaveBeenCalledWith(
-    expect.objectContaining({ contentType: 'DEEP_DIVE', pageSize: 6 }),
+    expect.objectContaining({ contentType: 'DEEP_DIVE', pageSize: 8 }),
   )
   expect(fetchPosts).toHaveBeenCalledWith(
-    expect.objectContaining({ contentType: 'AI_BRIEF', pageSize: 5 }),
+    expect.objectContaining({ contentType: 'WEEKLY_DIGEST', pageSize: 5 }),
   )
-  expect(fetchPosts).toHaveBeenCalledWith(
-    expect.objectContaining({ contentType: 'WEEKLY_DIGEST', pageSize: 3 }),
-  )
+  expect(fetchPosts).not.toHaveBeenCalledWith(expect.objectContaining({ contentType: 'AI_BRIEF' }))
   expect(store.deepDives).toHaveLength(1)
   expect(store.homeReady).toBe(true)
+})
+
+it('loads dynamic archive years', async () => {
+  fetchArchiveYears.mockResolvedValue([{ year: 2026, count: 12 }])
+  const store = usePostStore()
+  await store.loadArchiveYears()
+  expect(store.archiveYears).toEqual([{ year: 2026, count: 12 }])
 })
 
 it('marks missing slugs without treating them as transport errors', async () => {

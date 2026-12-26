@@ -1,6 +1,6 @@
 export const homeSections = [
   {
-    title: '开源发现',
+    title: '开源书签',
     description: '整理值得研究的项目，让每次发现都有迹可循。',
     path: '/collection',
     icon: 'code-xml',

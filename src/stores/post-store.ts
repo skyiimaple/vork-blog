@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { PostNotFoundError } from '@/api/client'
-import { fetchCategories, fetchPost, fetchPosts } from '@/api/posts'
-import type { BlogCategory, PostListQuery } from '@/api/posts'
+import { fetchArchiveYears, fetchCategories, fetchPost, fetchPosts } from '@/api/posts'
+import type { ArchiveYear, BlogCategory, PostListQuery } from '@/api/posts'
 import type { BlogPost } from '@/utils/posts'
 import { matchesPostQuery } from '@/utils/post-query'
 
@@ -34,12 +34,12 @@ export const usePostStore = defineStore('posts', () => {
 
   const featuredPosts = ref<BlogPost[]>([])
   const deepDives = ref<BlogPost[]>([])
-  const briefs = ref<BlogPost[]>([])
   const digests = ref<BlogPost[]>([])
   const homeLoading = ref(false)
   const homeError = ref('')
   const homeReady = ref(false)
 
+  const archiveYears = ref<ArchiveYear[]>([])
   const archive = ref<ListingState>(emptyListing(20))
   const archiveLoading = ref(false)
   const archiveError = ref('')
@@ -117,38 +117,29 @@ export const usePostStore = defineStore('posts', () => {
     homeError.value = ''
     const categoryFilter = category && category !== '全部' ? category : undefined
     try {
-      const [featured, deep, brief, digest] = await Promise.all([
+      const [featured, deep, digest] = await Promise.all([
         fetchPosts({ featured: true, pageIndex: 1, pageSize: 4, category: categoryFilter }),
         fetchPosts({
           contentType: 'DEEP_DIVE',
           pageIndex: 1,
-          pageSize: 6,
-          category: categoryFilter,
-        }),
-        fetchPosts({
-          contentType: 'AI_BRIEF',
-          pageIndex: 1,
-          pageSize: 5,
+          pageSize: 8,
           category: categoryFilter,
         }),
         fetchPosts({
           contentType: 'WEEKLY_DIGEST',
           pageIndex: 1,
-          pageSize: 3,
+          pageSize: 5,
           category: categoryFilter,
         }),
       ])
       if (seq !== homeSeq) return
-      rememberCategories([...featured.list, ...deep.list, ...brief.list, ...digest.list])
+      rememberCategories([...featured.list, ...deep.list, ...digest.list])
       const categoryQuery = categoryFilter ? { category: categoryFilter } : {}
       featuredPosts.value = featured.list.filter(
         (post) => post.featured && matchesPostQuery(post, categoryQuery),
       )
       deepDives.value = deep.list.filter(
         (post) => post.contentType === 'DEEP_DIVE' && matchesPostQuery(post, categoryQuery),
-      )
-      briefs.value = brief.list.filter(
-        (post) => post.contentType === 'AI_BRIEF' && matchesPostQuery(post, categoryQuery),
       )
       digests.value = digest.list.filter(
         (post) => post.contentType === 'WEEKLY_DIGEST' && matchesPostQuery(post, categoryQuery),
@@ -160,6 +151,14 @@ export const usePostStore = defineStore('posts', () => {
       homeReady.value = false
     } finally {
       if (seq === homeSeq) homeLoading.value = false
+    }
+  }
+
+  async function loadArchiveYears() {
+    try {
+      archiveYears.value = await fetchArchiveYears()
+    } catch {
+      archiveYears.value = []
     }
   }
 
@@ -248,11 +247,11 @@ export const usePostStore = defineStore('posts', () => {
     listingReady,
     featuredPosts,
     deepDives,
-    briefs,
     digests,
     homeLoading,
     homeError,
     homeReady,
+    archiveYears,
     archive,
     archiveLoading,
     archiveError,
@@ -265,6 +264,7 @@ export const usePostStore = defineStore('posts', () => {
     loadCategories,
     loadListing,
     loadHome,
+    loadArchiveYears,
     loadArchives,
     loadPost,
     searchPublished,

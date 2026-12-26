@@ -1,9 +1,13 @@
 import type { BlogPost } from '../utils/posts'
-import { projects } from './projects'
-import { works } from './works'
+import { projects as fallbackProjects, type OpenSourceProject } from './projects'
+import { works as fallbackWorks, type EngineeringWork } from './works'
 import type { SearchEntry } from './search-types'
 
-export function buildSearchEntries(posts: BlogPost[]): SearchEntry[] {
+export function buildSearchEntries(
+  posts: BlogPost[],
+  works: EngineeringWork[] = fallbackWorks,
+  projects: OpenSourceProject[] = fallbackProjects,
+): SearchEntry[] {
   return [
     ...posts.map((post) => ({
       id: `post-${post.slug}`,

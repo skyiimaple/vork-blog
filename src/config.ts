@@ -5,7 +5,7 @@ export const siteConfig = {
   subtitle: '全栈工程师与 AI Agent 工程记录',
   author: 'Maple',
   role: '全栈工程师 · AI Agent',
-  bio: '专注 Vue 3 / TypeScript 工程架构与可落地的 AI Agent 系统。独立设计并维护零依赖组件库 vork-ui 与 12 步 Agent 实验体系。',
+  bio: '专注 Vue 3 / TypeScript 工程架构与可落地的 AI Agent 系统。独立设计并维护零依赖组件库 vork-ui。',
   email: 'skyiimaple@gmail.com',
   mark: `${import.meta.env.BASE_URL}maple-mark.svg`,
   githubUrl: 'https://github.com/skyiimaple',
@@ -13,4 +13,5 @@ export const siteConfig = {
   githubHandle: 'skyiimaple',
   toolboxUrl: 'https://tools.vorkweb.cn/',
   svgUrl: 'https://svg.vorkweb.cn/',
+  uiUrl: 'https://ui.vorkweb.cn/',
 }

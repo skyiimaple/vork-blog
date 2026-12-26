@@ -15,16 +15,7 @@ export const router = createRouter({
       component: () => import('../views/posts.vue'),
       meta: {
         title: '文章',
-        description: '按分类、内容类型与关键词浏览深度文章、AI 速递和每周汇总。',
-      },
-    },
-    {
-      path: '/posts/agent-engineering-12-steps',
-      component: () => import('../views/agent-engineering-12-steps.vue'),
-      meta: {
-        title: '读懂 Agent 工程师 12 步学习路线',
-        description: '从会调用模型，到能恢复、能约束、能评测的系统。',
-        readingShell: true,
+        description: '按分类、内容类型与关键词浏览深度文章和每周汇总。',
       },
     },
     {
