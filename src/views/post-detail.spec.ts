@@ -47,8 +47,18 @@ beforeEach(() => {
     likeCount: 3,
     commentCount: 1,
     liked: false,
-    prev: { slug: 'newer-post', title: '上一篇文章', publishedAt: '2026-12-27T01:00:00Z', category: '开发记录' },
-    next: { slug: 'older-post', title: '下一篇文章', publishedAt: '2026-12-25T01:00:00Z', category: '开发记录' },
+    prev: {
+      slug: 'newer-post',
+      title: '上一篇文章',
+      publishedAt: '2026-12-27T01:00:00Z',
+      category: '开发记录',
+    },
+    next: {
+      slug: 'older-post',
+      title: '下一篇文章',
+      publishedAt: '2026-12-25T01:00:00Z',
+      category: '开发记录',
+    },
   })
   recordPostView.mockResolvedValue({ viewCount: 13, counted: true })
   togglePostLike.mockResolvedValue({ liked: true, likeCount: 4 })

@@ -111,7 +111,9 @@ export async function fetchArchiveYears(): Promise<ArchiveYear[]> {
   return Array.isArray(years) ? years : []
 }
 
-export async function recordPostView(slug: string): Promise<{ viewCount: number; counted: boolean }> {
+export async function recordPostView(
+  slug: string,
+): Promise<{ viewCount: number; counted: boolean }> {
   return requestBlogWrite<{ viewCount: number; counted: boolean }>(
     'POST',
     `/api/v1/posts/${encodeURIComponent(slug)}/view`,

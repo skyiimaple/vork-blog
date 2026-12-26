@@ -112,7 +112,9 @@ it('falls back to the same-origin gateway when the configured domain cannot conn
 
 it('distinguishes request timeout from connection failure', async () => {
   vi.stubEnv('VITE_BLOG_API_BASE', '')
-  vi.spyOn(axios, 'get').mockRejectedValue(Object.assign(new Error('timeout'), { code: 'ECONNABORTED' }))
+  vi.spyOn(axios, 'get').mockRejectedValue(
+    Object.assign(new Error('timeout'), { code: 'ECONNABORTED' }),
+  )
   await expect(fetchPosts()).rejects.toThrow('文章加载超时，请稍后重试。')
 })
 

@@ -28,7 +28,10 @@ function defaultProfile(): BlogProfile {
     aboutIntro: '擅长用系统化工程方法构建组件库与可评测的 AI Agent 应用。',
     metrics: fallbackMetrics.map((m) => ({ ...m })),
     techStackGroups: fallbackStackGroups.map((g) => ({ label: g.label, items: [...g.items] })),
-    capabilityMatrix: fallbackCapabilityMatrix.map((c) => ({ title: c.title, items: [...c.items] })),
+    capabilityMatrix: fallbackCapabilityMatrix.map((c) => ({
+      title: c.title,
+      items: [...c.items],
+    })),
     engineeringTimeline: fallbackTimeline.map((t) => ({ ...t })),
     githubUrl: siteConfig.githubUrl,
     toolboxUrl: siteConfig.toolboxUrl,
