@@ -23,6 +23,7 @@ import {
   toggleCommentLike,
   togglePostLike,
 } from '@/api/posts'
+import { guestLabel, readVisitorId } from '@/analytics'
 import type { BlogCommentItem } from '@/api/blog-types'
 import { siteConfig } from '../config'
 import { applyPageMeta } from '@/composables/use-page-meta'
@@ -54,6 +55,7 @@ const commentsLoading = ref(false)
 const commentSubmitting = ref(false)
 const commentSort = ref<CommentSort>('latest')
 const authorName = ref('')
+const defaultGuestName = ref('')
 
 const prevNav = computed<VArticleNavItem | null>(() => {
   const prev = post.value?.prev
@@ -95,16 +97,24 @@ const mappedComments = computed<VCommentItem[]>(() => comments.value.map(mapComm
 
 onMounted(() => {
   void siteStore.loadProfile()
+  const fallbackName = guestLabel(readVisitorId())
+  defaultGuestName.value = fallbackName
   try {
-    authorName.value = localStorage.getItem(AUTHOR_KEY) ?? ''
+    const saved = localStorage.getItem(AUTHOR_KEY)?.trim()
+    authorName.value = saved || fallbackName
   } catch {
-    // Ignore storage errors
+    authorName.value = fallbackName
   }
 })
 
 watch(authorName, (val) => {
+  const trimmed = val.trim()
   try {
-    localStorage.setItem(AUTHOR_KEY, val)
+    if (!trimmed || trimmed === defaultGuestName.value) {
+      localStorage.removeItem(AUTHOR_KEY)
+    } else {
+      localStorage.setItem(AUTHOR_KEY, trimmed)
+    }
   } catch {
     // Ignore storage errors
   }
@@ -203,8 +213,10 @@ async function handleCommentSubmit(payload: VCommentSubmitPayload) {
   if (!slug || commentSubmitting.value) return
   commentSubmitting.value = true
   try {
+    const resolvedAuthor =
+      payload.author.trim() || defaultGuestName.value || guestLabel(readVisitorId())
     const res = await submitPostComment(slug, {
-      author: payload.author,
+      author: resolvedAuthor,
       content: payload.content,
       parentId: payload.parentId != null ? Number(payload.parentId) : undefined,
       replyTo: payload.replyTo,
@@ -408,6 +420,7 @@ function sourceHost(url: string) {
           <v-comment-section
             v-model:author-name="authorName"
             v-model:sort="commentSort"
+            :author-placeholder="defaultGuestName || '你的昵称'"
             :comments="mappedComments"
             :total="commentCount"
             :loading="commentsLoading"

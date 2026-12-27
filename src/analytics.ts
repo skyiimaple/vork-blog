@@ -56,6 +56,20 @@ export function readVisitorId() {
   return cookieId() ?? id
 }
 
+/** A stable display code derived from the visitor UUID, matching vork-admin analytics. */
+export function guestLabel(visitorId: string) {
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+  let hash = 14695981039346656037n
+  for (const char of visitorId)
+    hash = BigInt.asUintN(64, (hash ^ BigInt(char.charCodeAt(0))) * 1099511628211n)
+  let code = ''
+  for (let i = 0; i < 6; i++) {
+    code = alphabet[Number(hash % 62n)]! + code
+    hash /= 62n
+  }
+  return `游客${code}`
+}
+
 export function postPageView(event: PageViewEvent) {
   const apiBase = (event.apiBase ?? 'https://api.vorkweb.cn/api/v1').replace(/\/$/, '')
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }

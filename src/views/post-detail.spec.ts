@@ -129,7 +129,10 @@ it('records views, toggles likes, renders article nav, and submits comments', as
   expect(togglePostLike).toHaveBeenCalledWith('demo-post')
   expect(wrapper.text()).toContain('点赞 4')
 
-  await wrapper.get('.vk-comments__author-input input').setValue('Bob')
+  const authorInput = wrapper.get('.vk-comments__author-input input')
+  expect((authorInput.element as HTMLInputElement).value).toMatch(/^游客[0-9A-Za-z]{6}$/)
+
+  await authorInput.setValue('Bob')
   await wrapper.get('.vk-comments__composer textarea').setValue('支持一下')
   await wrapper.get('.vk-comments__composer-actions button').trigger('click')
   await flushPromises()
