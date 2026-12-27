@@ -1,22 +1,43 @@
+<div align="center">
+
 # vork-blog
 
-Vork 生态公开博客站点，基于 **Vue 3 + TypeScript + Vite + `vork-ui`** 构建，对接 **`vork-server`** `/api/v1` 接口，提供文章阅读、归档、作品展示与开源书签集合。
+Vork 生态公开博客站点 · Vue 3 + TypeScript + `vork-ui`
 
-- **线上地址**：<https://vorkweb.cn>
-- **包名**：`@vork/blog`
-- **运行要求**：Node.js `>= 22` / pnpm `10.33.3`
+[访问博客](https://vorkweb.cn) · [快速上手](#快速上手) · [架构与脚本](#架构与开发脚本)
 
-## 核心功能
+<br />
+
+<img alt="vork-blog 架构图" src="./docs/architecture.svg" width="100%" />
+
+<sub>对接 `vork-server` `/api/v1` · 文章阅读、归档、作品展示与开源书签集合</sub>
+
+</div>
+
+<br />
+
+## 核心特性
 
 - **首页与个人介绍**：展示站点精选与作者资料（`/`、`/about`），首页与作品基础结构由 `src/data/` 维护。
-- **文章列表与详情**：`GET /api/v1/posts` 服务端分页与多维度筛选（分类、标签、内容类型、精选、时间区间与关键词），瘦列表不含正文；详情走 `GET /api/v1/posts/:slug`。
+- **文章列表与详情**：`GET /api/v1/posts` 服务端分页与多维筛选（分类、标签、内容类型、精选、时间区间与关键词），瘦列表不含正文；详情走 `GET /api/v1/posts/:slug`。
 - **归档、作品与开源书签**：提供归档页（`/archives`）、作品页（`/works`，直链 `vork-ui` 与 `https://tools.vorkweb.cn`）与开源书签页（`/collection`，数据位于 `src/data/projects.json`）。
-- **内容与媒体约定**：文章正文中的站内图片路径（如 `/images/...`、`/learning/...`）自动改写到文件库接口；固定教程与学习资料不再打进前端包。
-- **SEO 与订阅**：生产 Nginx 将 `/sitemap.xml`、`/rss.xml`、`/robots.txt` 反代至 `vork-server`。
+- **站内媒体与 SEO**：正文图片路径自动改写到文件库接口；生产 Nginx 将 `/sitemap.xml`、`/rss.xml`、`/robots.txt` 反代至 `vork-server`。
 
-## 架构与目录结构
+## 快速上手
 
-![vork-blog 架构图](./docs/architecture.svg)
+```bash
+pnpm install
+pnpm dev
+```
+
+> 运行要求：Node.js `>= 22` / pnpm `10.33.3`。参考 [`.env.example`](./.env.example) 创建 `.env`（默认代理 `/api` 到 `https://api.vorkweb.cn`）。
+
+## 架构与开发脚本
+
+<details>
+<summary>查看目录结构与技术栈</summary>
+
+<br />
 
 ```text
 vork-blog/
@@ -36,36 +57,19 @@ vork-blog/
     └── views/            # 首页、文章、归档、作品、书签、关于、404 页面
 ```
 
-## 技术栈
+- **技术栈**：Vue 3、Vue Router 4、Pinia 3、TypeScript ~5.9、`vork-ui`、Tailwind CSS v4、`@vueuse/core`、Marked、Highlight.js、DOMPurify、YAML、Axios、Vite 7、Vitest 3。
 
-- **框架 / 运行时**：Vue 3、Vue Router 4、Pinia 3、TypeScript ~5.9
-- **UI 与渲染**：`vork-ui`、Tailwind CSS v4、`@vueuse/core`、Marked、Highlight.js、DOMPurify、YAML
-- **请求与工程化**：Axios、Vite 7、ESLint 9、Prettier 3、Vitest 3、`vue-tsc`
+</details>
 
-## 快速开始
+<details>
+<summary>环境变量、常用脚本与部署说明</summary>
 
-### 1. 安装依赖
-
-```bash
-pnpm install
-```
-
-### 2. 配置环境变量（可选）
-
-参考 [`.env.example`](./.env.example) 创建 `.env`（默认代理到 `https://api.vorkweb.cn`）：
+<br />
 
 | 变量名                  | 说明                                  | 必填 | 默认值 / 示例            |
 | ----------------------- | ------------------------------------- | ---- | ------------------------ |
 | `BLOG_API_PROXY_TARGET` | 本地开发代理 `/api` 的目标后端地址    | 否   | `https://api.vorkweb.cn` |
 | `VITE_BLOG_API_BASE`    | 跨域部署时的 API 服务地址（勿放凭据） | 否   | 空（默认同源调用）       |
-
-### 3. 启动开发
-
-```bash
-pnpm dev
-```
-
-## 常用脚本
 
 | 命令                | 说明                                                      |
 | ------------------- | --------------------------------------------------------- |
@@ -78,13 +82,10 @@ pnpm dev
 | `pnpm format:check` | Prettier 格式校验                                         |
 | `pnpm test`         | 运行 Vitest 单元测试                                      |
 
-## 部署说明
+由 `.github/workflows/deploy.yml` 自动构建并发布静态产物至 `/srv/vork-blog/current/blog`，Nginx 配置参考 [`deploy/nginx/vork-blog.conf`](./deploy/nginx/vork-blog.conf)。
 
-- 由 `.github/workflows/deploy.yml` 自动构建并发布静态产物至服务器 `/srv/vork-blog/current/blog`。
-- Nginx 配置参考 [`deploy/nginx/vork-blog.conf`](./deploy/nginx/vork-blog.conf)，同源 `/api` 反代需覆盖文章接口及 `/api/v1/library` 配图请求。
+</details>
 
 ## 关联项目
 
-- `vork-server`：统一 `/api/v1` 后端、RSS / Sitemap 与文件存储服务
-- `vork-admin`：文章发布与文件库管理后台
-- `vork-ui`：共享 Vue 3 组件库
+- `vork-server` · `vork-admin` · `vork-ui`
