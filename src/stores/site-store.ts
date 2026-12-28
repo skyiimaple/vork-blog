@@ -5,6 +5,8 @@ import {
   fetchBlogConfig,
   fetchBlogProfile,
   fetchBlogWorks,
+  type BlogHeaderLink,
+  type BlogNavItem,
   type BlogProfile,
   type BlogSiteConfig,
 } from '@/api/blog-cms'
@@ -19,6 +21,48 @@ import {
   works as fallbackWorks,
   type EngineeringWork,
 } from '@/data/works'
+
+export const DEFAULT_BLOG_NAV_ITEMS: BlogNavItem[] = [
+  { label: '首页', path: '/', external: false, visible: true },
+  { label: '文章', path: '/posts', external: false, visible: true },
+  { label: '作品', path: '/works', external: false, visible: true },
+  { label: '关于', path: '/about', external: false, visible: true },
+]
+
+export const DEFAULT_BLOG_HEADER_LINKS: BlogHeaderLink[] = [
+  {
+    label: 'vork-ui 组件库',
+    url: 'https://ui.vorkweb.cn/',
+    iconType: 'motion',
+    icon: 'brand-vork',
+    visible: true,
+    external: true,
+  },
+  {
+    label: "Maple's 工具箱",
+    url: 'https://tools.vorkweb.cn/',
+    iconType: 'icon',
+    icon: 'toolbox',
+    visible: true,
+    external: true,
+  },
+  {
+    label: 'MotionSVG Studio',
+    url: 'https://svg.vorkweb.cn/',
+    iconType: 'icon',
+    icon: 'sparkles',
+    visible: true,
+    external: true,
+  },
+  {
+    label: 'Maple 的 GitHub',
+    url: 'https://github.com/skyiimaple',
+    iconType: 'icon',
+    icon: 'github',
+    visible: true,
+    external: true,
+  },
+]
 
 function defaultProfile(): BlogProfile {
   return {
@@ -60,7 +104,10 @@ export const useSiteStore = defineStore('site', () => {
     commentRequireReview: false,
     archiveSubtitle: '按年份分页翻阅写作与技术复盘，目录由服务端分页返回。',
     archiveHiddenYears: [],
+    navItems: DEFAULT_BLOG_NAV_ITEMS.map((item) => ({ ...item })),
+    headerLinks: DEFAULT_BLOG_HEADER_LINKS.map((item) => ({ ...item })),
   })
+  const blogConfigLoaded = ref(false)
 
   const authorAvatarUrl = computed(
     () => resolveMediaUrl(profile.value.avatarUrl) || siteConfig.mark,
@@ -110,14 +157,23 @@ export const useSiteStore = defineStore('site', () => {
   }
 
   async function loadBlogConfig(force = false) {
-    if (force) {
-      // Always allow refetch
-    }
+    if (blogConfigLoaded.value && !force) return
     try {
       const remote = await fetchBlogConfig()
-      if (remote) blogConfig.value = { ...blogConfig.value, ...remote }
+      if (remote) {
+        blogConfig.value = {
+          ...blogConfig.value,
+          ...remote,
+          navItems: Array.isArray(remote.navItems) ? remote.navItems : blogConfig.value.navItems,
+          headerLinks: Array.isArray(remote.headerLinks)
+            ? remote.headerLinks
+            : blogConfig.value.headerLinks,
+        }
+      }
     } catch {
       // Keep defaults
+    } finally {
+      blogConfigLoaded.value = true
     }
   }
 

@@ -4,6 +4,7 @@ import { watchDebounced } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { VButton, VIcon, VIconButton, VMotionSvg, VThemeToggle } from 'vork-ui'
 import GlobalSearch from './global-search.vue'
+import type { BlogHeaderLink, BlogNavItem } from '@/api/blog-cms'
 import { useNavIndicator } from '@/composables/use-nav-indicator'
 import { siteConfig } from '@/config'
 import { buildSearchEntries } from '@/data/search'
@@ -22,22 +23,39 @@ const searchEntries = computed(() =>
   buildSearchEntries(postStore.searchHits, siteStore.works, siteStore.bookmarks),
 )
 
-const nav = [
-  { path: '/', label: '首页' },
-  { path: '/posts', label: '文章' },
-  { path: '/works', label: '作品' },
-  { path: '/about', label: '关于' },
-]
+function isExternalUrl(url: string, explicitExternal: boolean): boolean {
+  return explicitExternal || /^https?:\/\//i.test(url)
+}
+
+const visibleNavItems = computed<BlogNavItem[]>(() =>
+  siteStore.blogConfig.navItems.filter(
+    (item) => item.visible && item.label.trim() && item.path.trim(),
+  ),
+)
+
+const visibleHeaderLinks = computed<BlogHeaderLink[]>(() =>
+  siteStore.blogConfig.headerLinks.filter(
+    (link) => link.visible && link.url.trim() && link.icon.trim(),
+  ),
+)
 
 const activeNav = computed(() => {
   const path = route.path
+  const direct = visibleNavItems.value.find(
+    (item) => !isExternalUrl(item.path, item.external) && item.path === path,
+  )
+  if (direct) return direct.path
   if (path.startsWith('/posts') || path === '/archives') return '/posts'
   if (path.startsWith('/works')) return '/works'
   if (path.startsWith('/about')) return '/about'
   return path === '/' ? '/' : path
 })
 
-const indicatorStyle = useNavIndicator(desktopNav, activeNav)
+const navLayoutKey = computed(() =>
+  visibleNavItems.value.map((item) => `${item.path}:${item.label}`).join('|'),
+)
+
+const indicatorStyle = useNavIndicator(desktopNav, activeNav, navLayoutKey)
 
 watch(
   () => route.fullPath,
@@ -89,6 +107,7 @@ function handleKeyboard(event: KeyboardEvent) {
 onMounted(() => {
   window.addEventListener('keydown', handleKeyboard)
   void siteStore.loadProfile()
+  void siteStore.loadBlogConfig()
   void siteStore.loadWorks()
   void siteStore.loadBookmarks()
 })
@@ -110,17 +129,26 @@ function go(path: string) {
       </a>
 
       <nav ref="desktopNav" class="desktop-nav" aria-label="主导航">
-        <router-link
-          v-for="item in nav"
-          :key="item.path"
-          :to="item.path"
-          active-class=""
-          exact-active-class=""
-          :class="{ selected: activeNav === item.path }"
-          :aria-current="activeNav === item.path ? 'page' : undefined"
-        >
-          {{ item.label }}
-        </router-link>
+        <template v-for="item in visibleNavItems" :key="`${item.path}-${item.label}`">
+          <a
+            v-if="isExternalUrl(item.path, item.external)"
+            :href="item.path"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {{ item.label }}
+          </a>
+          <router-link
+            v-else
+            :to="item.path"
+            active-class=""
+            exact-active-class=""
+            :class="{ selected: activeNav === item.path }"
+            :aria-current="activeNav === item.path ? 'page' : undefined"
+          >
+            {{ item.label }}
+          </router-link>
+        </template>
         <span class="nav-indicator" :style="indicatorStyle" aria-hidden="true"></span>
       </nav>
 
@@ -131,46 +159,40 @@ function go(path: string) {
           <kbd>⌘K</kbd>
         </v-button>
         <v-theme-toggle size="sm" />
-        <a
-          class="icon-link"
-          :href="siteStore.profile.uiUrl || siteConfig.uiUrl"
-          aria-label="vork-ui 组件库"
-          title="vork-ui 组件库"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <v-motion-svg name="brand-vork" :width="18" :height="18" />
-        </a>
-        <a
-          class="icon-link"
-          :href="siteStore.profile.toolboxUrl || siteConfig.toolboxUrl"
-          aria-label="Maple's 工具箱"
-          title="Maple's 工具箱"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <v-icon name="toolbox" :size="17" />
-        </a>
-        <a
-          class="icon-link"
-          :href="siteConfig.svgUrl"
-          aria-label="MotionSVG Studio"
-          title="MotionSVG Studio"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <v-icon name="sparkles" :size="17" />
-        </a>
-        <a
-          class="icon-link"
-          :href="siteConfig.githubUrl"
-          aria-label="Maple 的 GitHub"
-          title="GitHub"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <v-icon name="github" :size="17" />
-        </a>
+        <template v-for="link in visibleHeaderLinks" :key="`${link.url}-${link.label}`">
+          <a
+            v-if="isExternalUrl(link.url, link.external)"
+            class="icon-link"
+            :href="link.url"
+            :aria-label="link.label"
+            :title="link.label"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <v-motion-svg
+              v-if="link.iconType === 'motion'"
+              :name="link.icon"
+              :width="18"
+              :height="18"
+            />
+            <v-icon v-else :name="link.icon" :size="17" />
+          </a>
+          <router-link
+            v-else
+            class="icon-link"
+            :to="link.url"
+            :aria-label="link.label"
+            :title="link.label"
+          >
+            <v-motion-svg
+              v-if="link.iconType === 'motion'"
+              :name="link.icon"
+              :width="18"
+              :height="18"
+            />
+            <v-icon v-else :name="link.icon" :size="17" />
+          </router-link>
+        </template>
         <v-icon-button
           class="menu-toggle"
           variant="ghost"
@@ -184,16 +206,26 @@ function go(path: string) {
     </div>
 
     <nav v-if="mobileOpen" id="mobile-nav" class="mobile-nav" aria-label="手机导航">
-      <a
-        v-for="item in nav"
-        :key="item.path"
-        href="#"
-        :class="{ selected: activeNav === item.path }"
-        :aria-current="activeNav === item.path ? 'page' : undefined"
-        @click.prevent="go(item.path)"
-      >
-        {{ item.label }}
-      </a>
+      <template v-for="item in visibleNavItems" :key="`m-${item.path}-${item.label}`">
+        <a
+          v-if="isExternalUrl(item.path, item.external)"
+          :href="item.path"
+          target="_blank"
+          rel="noreferrer"
+          @click="mobileOpen = false"
+        >
+          {{ item.label }}
+        </a>
+        <a
+          v-else
+          href="#"
+          :class="{ selected: activeNav === item.path }"
+          :aria-current="activeNav === item.path ? 'page' : undefined"
+          @click.prevent="go(item.path)"
+        >
+          {{ item.label }}
+        </a>
+      </template>
       <a href="#" @click.prevent="go('/collection')">开源书签</a>
       <a href="#" @click.prevent="go('/archives')">文章归档</a>
     </nav>

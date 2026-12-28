@@ -51,10 +51,28 @@ export interface BlogProfile {
   uiUrl: string
 }
 
+export interface BlogNavItem {
+  label: string
+  path: string
+  external: boolean
+  visible: boolean
+}
+
+export interface BlogHeaderLink {
+  label: string
+  url: string
+  iconType: 'icon' | 'motion'
+  icon: string
+  visible: boolean
+  external: boolean
+}
+
 export interface BlogSiteConfig {
   commentRequireReview: boolean
   archiveSubtitle: string
   archiveHiddenYears: number[]
+  navItems: BlogNavItem[]
+  headerLinks: BlogHeaderLink[]
 }
 
 export function mapRemoteWork(item: RemoteWorkItem): EngineeringWork {

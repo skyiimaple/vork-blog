@@ -138,7 +138,6 @@ async function copyEmail() {
       </div>
 
       <div v-if="qrItems.length" class="dossier-qr-section">
-        <div class="stack-group-label">微信扫码</div>
         <div class="dossier-qr-grid" :class="{ 'is-single': qrItems.length === 1 }">
           <button
             v-for="item in qrItems"

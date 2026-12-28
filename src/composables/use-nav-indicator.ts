@@ -1,7 +1,11 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 
 /** Desktop nav underline — soft spring, layout-safe (no text shift). */
-export function useNavIndicator(container: Ref<HTMLElement | null>, activePath: Ref<string>) {
+export function useNavIndicator(
+  container: Ref<HTMLElement | null>,
+  activePath: Ref<string>,
+  layoutKey?: Ref<string>,
+) {
   const position = ref(0)
   const stretch = ref(1)
   const visible = ref(false)
@@ -100,6 +104,9 @@ export function useNavIndicator(container: Ref<HTMLElement | null>, activePath: 
     void update({ layoutOnly: true })
   })
   watch(activePath, () => void update())
+  if (layoutKey) {
+    watch(layoutKey, () => void update({ layoutOnly: true }))
+  }
 
   onUnmounted(() => {
     disposed = true
