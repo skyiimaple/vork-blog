@@ -1,5 +1,5 @@
 import axios, { type AxiosResponse } from 'axios'
-import { contentOrigin, requestTargets } from './client'
+import { apiBase, contentOrigin, requestTargets } from './client'
 
 export class FileNotFoundError extends Error {
   constructor(message = '文件不存在或未公开') {
@@ -20,6 +20,15 @@ function encodeLibraryPath(relativePath: string): string {
 
 export function libraryUrl(relativePath: string): string {
   return `${contentOrigin()}/api/v1/library/${encodeLibraryPath(relativePath)}`
+}
+
+export function resolveMediaUrl(url: string | null | undefined): string {
+  const trimmed = (url ?? '').trim()
+  if (!trimmed) return ''
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (trimmed.startsWith('/api/')) return `${apiBase()}${trimmed}`
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed
+  return ''
 }
 
 function isLibrarySitePath(path: string): boolean {

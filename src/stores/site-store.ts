@@ -8,6 +8,7 @@ import {
   type BlogProfile,
   type BlogSiteConfig,
 } from '@/api/blog-cms'
+import { resolveMediaUrl } from '@/api/files'
 import { siteConfig } from '@/config'
 import { projects as fallbackProjects, type OpenSourceProject } from '@/data/projects'
 import {
@@ -26,6 +27,11 @@ function defaultProfile(): BlogProfile {
     email: siteConfig.email,
     bio: siteConfig.bio,
     aboutIntro: '擅长用系统化工程方法构建组件库与可评测的 AI Agent 应用。',
+    avatarUrl: '',
+    miniappQrUrl: '',
+    miniappQrLabel: '小程序',
+    wechatQrUrl: '',
+    wechatQrLabel: '微信公众号',
     metrics: fallbackMetrics.map((m) => ({ ...m })),
     techStackGroups: fallbackStackGroups.map((g) => ({ label: g.label, items: [...g.items] })),
     capabilityMatrix: fallbackCapabilityMatrix.map((c) => ({
@@ -56,6 +62,9 @@ export const useSiteStore = defineStore('site', () => {
     archiveHiddenYears: [],
   })
 
+  const authorAvatarUrl = computed(
+    () => resolveMediaUrl(profile.value.avatarUrl) || siteConfig.mark,
+  )
   const workCategories = computed(() => ['全部', ...new Set(works.value.map((w) => w.category))])
   const bookmarkCategories = computed(() => [
     '全部',
@@ -114,6 +123,7 @@ export const useSiteStore = defineStore('site', () => {
 
   return {
     profile,
+    authorAvatarUrl,
     works,
     bookmarks,
     blogConfig,

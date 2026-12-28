@@ -36,6 +36,11 @@ export interface BlogProfile {
   email: string
   bio: string
   aboutIntro: string
+  avatarUrl: string
+  miniappQrUrl: string
+  miniappQrLabel: string
+  wechatQrUrl: string
+  wechatQrLabel: string
   metrics: Array<{ value: string; label: string }>
   techStackGroups: Array<{ label: string; items: string[] }>
   capabilityMatrix: Array<{ title: string; items: string[] }>

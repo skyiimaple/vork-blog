@@ -1,6 +1,12 @@
 import axios from 'axios'
 import { afterEach, expect, it, vi } from 'vitest'
-import { fetchLibraryText, FileNotFoundError, libraryUrl, sitePathToLibraryPath } from './files'
+import {
+  fetchLibraryText,
+  FileNotFoundError,
+  libraryUrl,
+  resolveMediaUrl,
+  sitePathToLibraryPath,
+} from './files'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -39,4 +45,15 @@ it('treats a missing library file as not found', async () => {
   })
 
   await expect(fetchLibraryText('content/missing.md')).rejects.toBeInstanceOf(FileNotFoundError)
+})
+
+it('resolves safe media URLs and rejects unsafe schemes', () => {
+  expect(resolveMediaUrl('')).toBe('')
+  expect(resolveMediaUrl('https://cdn.vorkweb.cn/avatar.png')).toBe(
+    'https://cdn.vorkweb.cn/avatar.png',
+  )
+  expect(resolveMediaUrl('/api/v1/files/12/content')).toBe('/api/v1/files/12/content')
+  expect(resolveMediaUrl('/images/avatar.png')).toBe('/images/avatar.png')
+  expect(resolveMediaUrl('//evil.example/a.png')).toBe('')
+  expect(resolveMediaUrl('javascript:alert(1)')).toBe('')
 })

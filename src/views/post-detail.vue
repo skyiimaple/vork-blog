@@ -42,8 +42,19 @@ const postStore = usePostStore()
 const siteStore = useSiteStore()
 
 const tocOpen = ref(false)
+const avatarFailed = ref(false)
 const post = computed(() => postStore.currentPost)
+const authorAvatarSrc = computed(() =>
+  avatarFailed.value ? siteConfig.mark : siteStore.authorAvatarUrl,
+)
 const rendered = computed(() => (post.value?.body ? renderPost(post.value.body) : null))
+
+watch(
+  () => siteStore.profile.avatarUrl,
+  () => {
+    avatarFailed.value = false
+  },
+)
 
 const viewCount = ref(0)
 const likeCount = ref(0)
@@ -327,7 +338,7 @@ function sourceHost(url: string) {
           <h1>{{ post.title }}</h1>
           <p class="article-deck">{{ post.summary }}</p>
           <div class="article-byline">
-            <img :src="siteConfig.mark" alt="" />
+            <img :src="authorAvatarSrc" alt="" @error="avatarFailed = true" />
             <span>{{ post.author || siteStore.profile.author }}</span>
             <span>·</span>
             <time>{{ formatPostDateTime(post.date) }}</time>
@@ -402,7 +413,13 @@ function sourceHost(url: string) {
 
         <div class="author-bridge">
           <div class="author-bridge-info">
-            <img :src="siteConfig.mark" alt="" width="40" height="40" />
+            <img
+              :src="authorAvatarSrc"
+              alt=""
+              width="40"
+              height="40"
+              @error="avatarFailed = true"
+            />
             <div>
               <strong>关于作者 {{ siteStore.profile.author }}</strong>
               <p>{{ siteStore.profile.role }} · 维护 vork-ui</p>

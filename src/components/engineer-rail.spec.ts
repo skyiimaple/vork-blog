@@ -2,6 +2,8 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, expect, it, vi } from 'vitest'
+import * as blogCmsApi from '@/api/blog-cms'
+import { siteConfig } from '@/config'
 import EngineerRail from './engineer-rail.vue'
 
 const stub = { template: '<div />' }
@@ -10,6 +12,7 @@ let wrapper: ReturnType<typeof mount> | undefined
 
 afterEach(() => {
   wrapper?.unmount()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -44,6 +47,7 @@ it('shows a copyable email on the engineer rail without GitHub or toolbox icons'
   expect(rail.text()).not.toContain('12 步')
   expect(rail.text()).not.toContain('阅读完整履历与项目拆解')
   expect(rail.find('.dossier-primary-cta').exists()).toBe(false)
+  expect(rail.find('.dossier-qr-section').exists()).toBe(false)
   expect(rail.get('.dossier-card-hit').attributes('href')).toBe('/about')
   expect(rail.get('.dossier-card-hit').attributes('aria-label')).toBe(
     '查看 Maple 的关于页与完整履历',
@@ -66,4 +70,64 @@ it('shows a copyable email on the engineer rail without GitHub or toolbox icons'
   await rail.get('.dossier-card-hit').trigger('click')
   await flushPromises()
   expect(router.currentRoute.value.path).toBe('/about')
+})
+
+it('renders custom avatar, QR codes, preview modal, and falls back on avatar error', async () => {
+  vi.spyOn(blogCmsApi, 'fetchBlogProfile').mockResolvedValue({
+    author: 'Maple',
+    role: '全栈工程师 · AI Agent',
+    email: 'skyiimaple@gmail.com',
+    bio: '专注 TypeScript 工程架构。',
+    aboutIntro: '工程介绍',
+    avatarUrl: '/api/v1/files/10/content',
+    miniappQrUrl: '/api/v1/files/11/content',
+    miniappQrLabel: 'PickOne 小程序',
+    wechatQrUrl: 'https://cdn.vorkweb.cn/wechat-qr.png',
+    wechatQrLabel: 'Maple 公众号',
+    metrics: [{ value: '139+', label: 'vork-ui SVG' }],
+    techStackGroups: [],
+    capabilityMatrix: [],
+    engineeringTimeline: [],
+    githubUrl: 'https://github.com/skyiimaple',
+    toolboxUrl: 'https://tools.vorkweb.cn/',
+    svgUrl: 'https://svg.vorkweb.cn/',
+    uiUrl: 'https://ui.vorkweb.cn/',
+  })
+
+  const { rail, router } = await mountRail()
+
+  const avatar = rail.get('.dossier-avatar')
+  expect(avatar.attributes('src')).toBe('/api/v1/files/10/content')
+
+  const qrButtons = rail.findAll('.dossier-qr-item')
+  expect(qrButtons).toHaveLength(2)
+  expect(qrButtons[0]!.text()).toContain('PickOne 小程序')
+  expect(qrButtons[0]!.get('img').attributes('src')).toBe('/api/v1/files/11/content')
+  expect(qrButtons[1]!.text()).toContain('Maple 公众号')
+  expect(qrButtons[1]!.get('img').attributes('src')).toBe('https://cdn.vorkweb.cn/wechat-qr.png')
+
+  await qrButtons[0]!.trigger('click')
+  await flushPromises()
+  expect(router.currentRoute.value.path).toBe('/')
+  const dialog = document.body.querySelector('[role="dialog"]')
+  expect(dialog).not.toBeNull()
+  expect(dialog?.textContent).toContain('PickOne 小程序')
+  expect(dialog?.querySelector('img')?.getAttribute('src')).toBe('/api/v1/files/11/content')
+
+  const closeBtn = dialog?.querySelector('.dossier-qr-close') as HTMLButtonElement | null
+  expect(closeBtn).not.toBeNull()
+  closeBtn?.click()
+  await flushPromises()
+  expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+
+  await qrButtons[1]!.trigger('click')
+  await flushPromises()
+  expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  await flushPromises()
+  expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+
+  await avatar.trigger('error')
+  await flushPromises()
+  expect(rail.get('.dossier-avatar').attributes('src')).toBe(siteConfig.mark)
 })

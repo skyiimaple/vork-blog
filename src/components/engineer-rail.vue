@@ -1,14 +1,70 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useToast } from 'vork-ui'
+import { resolveMediaUrl } from '@/api/files'
 import { siteConfig } from '@/config'
 import { useSiteStore } from '@/stores/site-store'
 
+interface QrCodeItem {
+  key: 'miniapp' | 'wechat'
+  label: string
+  caption: string
+  src: string
+}
+
 const toast = useToast()
 const siteStore = useSiteStore()
+const avatarFailed = ref(false)
+const activeQr = ref<QrCodeItem | null>(null)
+
+const avatarSrc = computed(() => {
+  if (avatarFailed.value) return siteConfig.mark
+  return siteStore.authorAvatarUrl
+})
+
+const qrItems = computed<QrCodeItem[]>(() => {
+  const items: QrCodeItem[] = []
+  const miniappSrc = resolveMediaUrl(siteStore.profile.miniappQrUrl)
+  if (miniappSrc) {
+    items.push({
+      key: 'miniapp',
+      label: siteStore.profile.miniappQrLabel || '小程序',
+      caption: '微信扫一扫体验小程序',
+      src: miniappSrc,
+    })
+  }
+  const wechatSrc = resolveMediaUrl(siteStore.profile.wechatQrUrl)
+  if (wechatSrc) {
+    items.push({
+      key: 'wechat',
+      label: siteStore.profile.wechatQrLabel || '微信公众号',
+      caption: '微信扫一扫关注公众号',
+      src: wechatSrc,
+    })
+  }
+  return items
+})
+
+watch(
+  () => siteStore.profile.avatarUrl,
+  () => {
+    avatarFailed.value = false
+  },
+)
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && activeQr.value) {
+    activeQr.value = null
+  }
+}
 
 onMounted(() => {
   void siteStore.loadProfile()
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown)
 })
 
 async function copyEmail() {
@@ -37,10 +93,11 @@ async function copyEmail() {
       <div class="dossier-identity">
         <img
           class="dossier-avatar"
-          :src="siteConfig.mark"
-          alt="Maple's Blog 标识"
+          :src="avatarSrc"
+          :alt="`${siteStore.profile.author} 头像`"
           width="44"
           height="44"
+          @error="avatarFailed = true"
         />
         <div>
           <div class="dossier-name">{{ siteStore.profile.author }}</div>
@@ -79,6 +136,54 @@ async function copyEmail() {
           </div>
         </div>
       </div>
+
+      <div v-if="qrItems.length" class="dossier-qr-section">
+        <div class="stack-group-label">微信扫码</div>
+        <div class="dossier-qr-grid" :class="{ 'is-single': qrItems.length === 1 }">
+          <button
+            v-for="item in qrItems"
+            :key="item.key"
+            type="button"
+            class="dossier-qr-item"
+            :aria-label="`放大查看${item.label}二维码`"
+            @click="activeQr = item"
+          >
+            <span class="dossier-qr-frame">
+              <img :src="item.src" :alt="`${item.label}二维码`" loading="lazy" />
+            </span>
+            <span class="dossier-qr-label">{{ item.label }}</span>
+          </button>
+        </div>
+      </div>
     </div>
+
+    <teleport to="body">
+      <div
+        v-if="activeQr"
+        class="dossier-qr-modal"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="`${activeQr.label}二维码`"
+        @click.self="activeQr = null"
+      >
+        <div class="dossier-qr-dialog">
+          <div class="dossier-qr-dialog-head">
+            <h3>{{ activeQr.label }}</h3>
+            <button
+              type="button"
+              class="dossier-qr-close"
+              aria-label="关闭二维码预览"
+              @click="activeQr = null"
+            >
+              ×
+            </button>
+          </div>
+          <div class="dossier-qr-dialog-frame">
+            <img :src="activeQr.src" :alt="`${activeQr.label}二维码`" width="220" height="220" />
+          </div>
+          <p class="dossier-qr-dialog-caption">{{ activeQr.caption }}</p>
+        </div>
+      </div>
+    </teleport>
   </aside>
 </template>
