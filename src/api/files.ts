@@ -19,7 +19,10 @@ function encodeLibraryPath(relativePath: string): string {
 }
 
 export function libraryUrl(relativePath: string): string {
-  return `${contentOrigin()}/api/v1/library/${encodeLibraryPath(relativePath)}`
+  const assetsBase = (import.meta.env.VITE_ASSETS_BASE_URL ?? '').trim().replace(/\/+$/, '')
+  const encoded = encodeLibraryPath(relativePath)
+  if (assetsBase) return `${assetsBase}/${encoded}`
+  return `${contentOrigin()}/api/v1/library/${encoded}`
 }
 
 export function resolveMediaUrl(url: string | null | undefined): string {
