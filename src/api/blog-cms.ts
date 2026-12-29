@@ -30,12 +30,32 @@ export interface RemoteBookmarkItem {
   visible: boolean
 }
 
+export interface BlogPrincipleItem {
+  title: string
+  description: string
+}
+
+export interface BlogEcosystemItem {
+  name: string
+  tag: string
+  description: string
+  url: string
+}
+
 export interface BlogProfile {
   author: string
   role: string
   email: string
   bio: string
   aboutIntro: string
+  aboutStatus: string
+  aboutTagline: string
+  nowUpdatedAt: string
+  nowItems: string[]
+  principles: BlogPrincipleItem[]
+  ecosystemItems: BlogEcosystemItem[]
+  offlineTags: string[]
+  offlineNote: string
   avatarUrl: string
   miniappQrUrl: string
   miniappQrLabel: string

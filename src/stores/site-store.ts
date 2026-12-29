@@ -64,6 +64,56 @@ export const DEFAULT_BLOG_HEADER_LINKS: BlogHeaderLink[] = [
   },
 ]
 
+const DEFAULT_NOW_ITEMS = [
+  '持续迭代 vork-ui 零依赖组件与动效图标规范',
+  '打磨博客、后台与 AI Agent 执行轨迹评测流水线',
+  '把常用想法沉淀成小工具与可复用的工程模板',
+]
+
+const DEFAULT_PRINCIPLES = [
+  {
+    title: '零依赖优先',
+    description: '能自己掌控的底层绝不堆黑盒，边界清晰比堆功能更长寿。',
+  },
+  {
+    title: '先做给自己用的',
+    description: '只有自己每天都在用，才能第一时间感受到别扭和多余。',
+  },
+  {
+    title: '工程可评测，界面要克制',
+    description: '不炫技、少噪音，每个交互和 AI 链路都经得起回归验证。',
+  },
+]
+
+const DEFAULT_ECOSYSTEM_ITEMS = [
+  {
+    name: 'vork-ui',
+    tag: '30+ 组件',
+    description: '零第三方 UI 依赖组件与 139+ SVG 图标库，双主题 Token 体系。',
+    url: 'https://ui.vorkweb.cn/',
+  },
+  {
+    name: 'Vork Toolbox',
+    tag: '92 工具',
+    description: '本地优先的开发者工具箱，集成 Jev 在线调试与 AI 入口。',
+    url: 'https://tools.vorkweb.cn/',
+  },
+  {
+    name: 'MotionSVG Studio',
+    tag: '动效工坊',
+    description: '专注架构解说与分幕动态 SVG 创作，沉淀可复用动效资产。',
+    url: 'https://svg.vorkweb.cn/',
+  },
+  {
+    name: 'PickOne 小程序',
+    tag: 'Taro 跨端',
+    description: '轻量决策小程序，与 Web 共享同一套推荐与算法核心。',
+    url: '/works',
+  },
+]
+
+const DEFAULT_OFFLINE_TAGS = ['手冲咖啡', '扫街摄影', '效率工具', '独立游戏']
+
 function defaultProfile(): BlogProfile {
   return {
     author: siteConfig.author,
@@ -71,6 +121,14 @@ function defaultProfile(): BlogProfile {
     email: siteConfig.email,
     bio: siteConfig.bio,
     aboutIntro: '擅长用系统化工程方法构建组件库与可评测的 AI Agent 应用。',
+    aboutStatus: '正在打磨 vork 生态',
+    aboutTagline: '喜欢把复杂工程做成顺手、克制、自己每天都想打开的工具。',
+    nowUpdatedAt: '2026-12',
+    nowItems: [...DEFAULT_NOW_ITEMS],
+    principles: DEFAULT_PRINCIPLES.map((item) => ({ ...item })),
+    ecosystemItems: DEFAULT_ECOSYSTEM_ITEMS.map((item) => ({ ...item })),
+    offlineTags: [...DEFAULT_OFFLINE_TAGS],
+    offlineNote: '写代码之外，也喜欢折腾效率工具、看看设计细节，随时欢迎来聊技术或产品想法。',
     avatarUrl: '',
     miniappQrUrl: '',
     miniappQrLabel: '小程序',
@@ -123,7 +181,17 @@ export const useSiteStore = defineStore('site', () => {
     try {
       const remote = await fetchBlogProfile()
       if (remote && remote.author) {
-        profile.value = { ...defaultProfile(), ...remote }
+        const base = defaultProfile()
+        profile.value = {
+          ...base,
+          ...remote,
+          nowItems: Array.isArray(remote.nowItems) ? remote.nowItems : base.nowItems,
+          principles: Array.isArray(remote.principles) ? remote.principles : base.principles,
+          ecosystemItems: Array.isArray(remote.ecosystemItems)
+            ? remote.ecosystemItems
+            : base.ecosystemItems,
+          offlineTags: Array.isArray(remote.offlineTags) ? remote.offlineTags : base.offlineTags,
+        }
       }
     } catch {
       // Keep static fallback profile when API is unavailable.

@@ -47,7 +47,8 @@ it('shows a copyable email on the engineer rail without GitHub or toolbox icons'
   expect(rail.text()).not.toContain('12 步')
   expect(rail.text()).not.toContain('阅读完整履历与项目拆解')
   expect(rail.find('.dossier-primary-cta').exists()).toBe(false)
-  expect(rail.find('.dossier-qr-section').exists()).toBe(false)
+  expect(rail.find('.dossier-connect-trigger').exists()).toBe(false)
+  expect(rail.find('.dossier-card-face--back').exists()).toBe(false)
   expect(rail.get('.dossier-card-hit').attributes('href')).toBe('/about')
   expect(rail.get('.dossier-card-hit').attributes('aria-label')).toBe(
     '查看 Maple 的关于页与完整履历',
@@ -79,6 +80,14 @@ it('renders custom avatar, QR codes, preview modal, and falls back on avatar err
     email: 'skyiimaple@gmail.com',
     bio: '专注 TypeScript 工程架构。',
     aboutIntro: '工程介绍',
+    aboutStatus: '正在打磨 vork 生态',
+    aboutTagline: '喜欢把复杂工程做成顺手、克制的工具。',
+    nowUpdatedAt: '2026-12',
+    nowItems: [],
+    principles: [],
+    ecosystemItems: [],
+    offlineTags: [],
+    offlineNote: '',
     avatarUrl: '/api/v1/files/10/content',
     miniappQrUrl: '/api/v1/files/11/content',
     miniappQrLabel: 'PickOne 小程序',
@@ -98,6 +107,22 @@ it('renders custom avatar, QR codes, preview modal, and falls back on avatar err
 
   const avatar = rail.get('.dossier-avatar')
   expect(avatar.attributes('src')).toBe('/api/v1/files/10/content')
+
+  const flipper = rail.get('.dossier-card-flipper')
+  expect(flipper.classes()).not.toContain('is-flipped')
+
+  const trigger = rail.get('.dossier-connect-trigger')
+  expect(trigger.text()).toContain('认识一下 · 关注博主')
+  expect(trigger.text()).toContain('PickOne 小程序 · Maple 公众号')
+  expect(trigger.attributes('aria-expanded')).toBe('false')
+  expect(rail.get('.dossier-card-face--back').attributes('aria-hidden')).toBe('true')
+
+  await trigger.trigger('click')
+  await flushPromises()
+  expect(router.currentRoute.value.path).toBe('/')
+  expect(flipper.classes()).toContain('is-flipped')
+  expect(trigger.attributes('aria-expanded')).toBe('true')
+  expect(rail.get('.dossier-card-face--back').attributes('aria-hidden')).toBeUndefined()
 
   const qrButtons = rail.findAll('.dossier-qr-item')
   expect(qrButtons).toHaveLength(2)
@@ -119,6 +144,7 @@ it('renders custom avatar, QR codes, preview modal, and falls back on avatar err
   closeBtn?.click()
   await flushPromises()
   expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+  expect(flipper.classes()).toContain('is-flipped')
 
   await qrButtons[1]!.trigger('click')
   await flushPromises()
@@ -126,6 +152,19 @@ it('renders custom avatar, QR codes, preview modal, and falls back on avatar err
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
   await flushPromises()
   expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+  expect(flipper.classes()).toContain('is-flipped')
+
+  await rail.get('.dossier-flip-back').trigger('click')
+  await flushPromises()
+  expect(flipper.classes()).not.toContain('is-flipped')
+  expect(router.currentRoute.value.path).toBe('/')
+
+  await trigger.trigger('click')
+  await flushPromises()
+  expect(flipper.classes()).toContain('is-flipped')
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  await flushPromises()
+  expect(flipper.classes()).not.toContain('is-flipped')
 
   await avatar.trigger('error')
   await flushPromises()
