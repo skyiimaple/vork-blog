@@ -11,11 +11,26 @@ onMounted(() => {
   void siteStore.loadBookmarks()
 })
 
+const CATEGORY_META: Record<string, { label: string; icon: string }> = {
+  github: { label: 'GitHub', icon: 'github' },
+  huggingface: { label: 'Hugging Face', icon: 'brain-circuit' },
+  skill: { label: 'Skill', icon: 'wand-sparkles' },
+}
+
+function categoryLabel(value: string) {
+  if (value === '全部') return value
+  return CATEGORY_META[value]?.label ?? value
+}
+
+function categoryIcon(value: string) {
+  return CATEGORY_META[value]?.icon ?? 'github'
+}
+
 const filteredProjects = computed(() =>
   siteStore.bookmarks.filter(
     (p) =>
       (collectionCategory.value === '全部' || p.category === collectionCategory.value) &&
-      `${p.name} ${p.description} ${p.category}`
+      `${p.name} ${p.description} ${p.category} ${categoryLabel(p.category)}`
         .toLowerCase()
         .includes(search.value.trim().toLowerCase()),
   ),
@@ -38,7 +53,8 @@ function formatAdded(date: string) {
         <span class="page-eyebrow">OPEN SOURCE BOOKMARKS</span>
         <h1>开源书签</h1>
         <p>
-          日常研究与架构参考时收藏的第三方 GitHub 优秀项目；我自己的工程代表作请查看
+          日常研究与周报沉淀的 GitHub、Hugging Face 与 Agent Skill
+          开源书签；我自己的工程代表作请查看
           <router-link to="/works" class="inline-accent-link">作品页面 →</router-link>
         </p>
       </div>
@@ -54,7 +70,7 @@ function formatAdded(date: string) {
           :class="{ active: collectionCategory === item }"
           @click="collectionCategory = item"
         >
-          {{ item }}
+          {{ categoryLabel(item) }}
         </v-button>
       </div>
       <label class="search-field">
@@ -80,12 +96,12 @@ function formatAdded(date: string) {
       >
         <div class="project-top">
           <span class="project-avatar">{{ project.initial }}</span>
-          <v-icon name="github" :size="17" />
+          <v-icon :name="categoryIcon(project.category)" :size="17" />
         </div>
         <h2>{{ project.name }}</h2>
         <p>{{ project.description }}</p>
         <div class="project-bottom">
-          <span class="case-badge">{{ project.category }}</span>
+          <span class="case-badge">{{ categoryLabel(project.category) }}</span>
           <span>{{ formatAdded(project.added) }} 收录</span>
         </div>
       </a>

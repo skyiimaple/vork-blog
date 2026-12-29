@@ -62,7 +62,7 @@ it('finds project directions and combines category filtering with keyword search
   await search.setValue('')
   await wrapper
     .findAll('.filter-tabs button')
-    .find((button) => button.text() === '数据与基础设施')!
+    .find((button) => button.text() === 'GitHub')!
     .trigger('click')
   await search.setValue('pgvector')
   expect(wrapper.findAll('.project-card h2').map((card) => card.text())).toEqual(['pgvector'])
@@ -74,6 +74,55 @@ it('finds project directions and combines category filtering with keyword search
     .trigger('click')
   expect(wrapper.text()).toContain('Laya')
   expect(wrapper.text()).toContain('LangGraph')
+})
+
+it('filters and renders github, huggingface, and skill categories', async () => {
+  const pinia = createPinia()
+  const { useSiteStore } = await import('../stores/site-store')
+  const store = useSiteStore(pinia)
+  store.bookmarks = [
+    {
+      name: 'Freefall',
+      description: '语音操控电脑',
+      url: 'https://github.com/walidboulanouar/freefall',
+      category: 'github',
+      added: '2026-12-21',
+      initial: 'F',
+    },
+    {
+      name: 'DeepSeek-V4.1-Flash-1214',
+      description: '编码代理升级版',
+      url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214',
+      category: 'huggingface',
+      added: '2026-12-21',
+      initial: 'D',
+    },
+    {
+      name: 'gemini-skills',
+      description: 'Google 官方 Gemini 技能库',
+      url: 'https://github.com/google-gemini/gemini-skills',
+      category: 'skill',
+      added: '2026-12-21',
+      initial: 'G',
+    },
+  ]
+  wrapper = mount(Collection, { global: { plugins: [pinia] } })
+  const tabs = wrapper.findAll('.filter-tabs button').map((button) => button.text())
+  expect(tabs).toEqual(['全部', 'GitHub', 'Hugging Face', 'Skill'])
+
+  await wrapper
+    .findAll('.filter-tabs button')
+    .find((button) => button.text() === 'Hugging Face')!
+    .trigger('click')
+  expect(wrapper.findAll('.project-card h2').map((card) => card.text())).toEqual([
+    'DeepSeek-V4.1-Flash-1214',
+  ])
+
+  await wrapper
+    .findAll('.filter-tabs button')
+    .find((button) => button.text() === 'Skill')!
+    .trigger('click')
+  expect(wrapper.findAll('.project-card h2').map((card) => card.text())).toEqual(['gemini-skills'])
 })
 
 it('includes the practical repositories in global discovery search', () => {

@@ -171,10 +171,13 @@ export const useSiteStore = defineStore('site', () => {
     () => resolveMediaUrl(profile.value.avatarUrl) || siteConfig.mark,
   )
   const workCategories = computed(() => ['全部', ...new Set(works.value.map((w) => w.category))])
-  const bookmarkCategories = computed(() => [
-    '全部',
-    ...new Set(bookmarks.value.map((p) => p.category)),
-  ])
+  const bookmarkCategories = computed(() => {
+    const preferredOrder = ['github', 'huggingface', 'skill']
+    const present = new Set(bookmarks.value.map((p) => p.category))
+    const ordered = preferredOrder.filter((item) => present.has(item))
+    const extras = [...present].filter((item) => !preferredOrder.includes(item))
+    return ['全部', ...ordered, ...extras]
+  })
 
   async function loadProfile(force = false) {
     if (profileLoaded.value && !force) return
