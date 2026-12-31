@@ -1572,10 +1572,35 @@ main.shell {
   padding-bottom: 20px;
 }
 
+.collection-results {
+  min-height: 280px;
+}
+
+.collection-results.is-refreshing .project-grid,
+.collection-results.is-refreshing .empty-state {
+  opacity: 0.62;
+}
+
 .project-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.collection-page-enter-active,
+.collection-page-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.collection-page-enter-from,
+.collection-page-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 .project-card {
@@ -2964,6 +2989,14 @@ main.shell {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+
+  .collection-page-enter-from,
+  .collection-page-leave-to,
+  .collection-results.is-refreshing .project-grid,
+  .collection-results.is-refreshing .empty-state {
+    opacity: 1;
+    transform: none;
   }
 }
 
