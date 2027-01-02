@@ -1,14 +1,20 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import {
+  BOOKMARK_PAGE_SIZE,
+  fetchBlogBookmarkPage,
   fetchBlogBookmarks,
   fetchBlogConfig,
   fetchBlogProfile,
   fetchBlogWorks,
+  orderBookmarkCategories,
+  paginateBookmarks,
   type BlogHeaderLink,
   type BlogNavItem,
   type BlogProfile,
   type BlogSiteConfig,
+  type BookmarkListQuery,
+  type BookmarkPage,
 } from '@/api/blog-cms'
 import { resolveMediaUrl } from '@/api/files'
 import { siteConfig } from '@/config'
@@ -157,6 +163,14 @@ export const useSiteStore = defineStore('site', () => {
 
   const bookmarks = ref<OpenSourceProject[]>(fallbackProjects)
   const bookmarksLoaded = ref(false)
+  const bookmarkCategorySource = ref<string[]>(['github', 'huggingface', 'skill'])
+  const bookmarkListing = ref<BookmarkPage>(
+    paginateBookmarks(fallbackProjects, { pageIndex: 1, pageSize: BOOKMARK_PAGE_SIZE }),
+  )
+  const bookmarkListingLoading = ref(false)
+  const bookmarkListingError = ref('')
+  const bookmarkListingReady = ref(true)
+  let bookmarkListingSeq = 0
 
   const blogConfig = ref<BlogSiteConfig>({
     commentRequireReview: false,
@@ -172,12 +186,16 @@ export const useSiteStore = defineStore('site', () => {
   )
   const workCategories = computed(() => ['全部', ...new Set(works.value.map((w) => w.category))])
   const bookmarkCategories = computed(() => {
-    const preferredOrder = ['github', 'huggingface', 'skill']
-    const present = new Set(bookmarks.value.map((p) => p.category))
-    const ordered = preferredOrder.filter((item) => present.has(item))
-    const extras = [...present].filter((item) => !preferredOrder.includes(item))
-    return ['全部', ...ordered, ...extras]
+    const source = bookmarkCategorySource.value.length
+      ? bookmarkCategorySource.value
+      : bookmarks.value.map((item) => item.category)
+    return orderBookmarkCategories(source)
   })
+
+  function rememberBookmarkCategories(categories?: string[]) {
+    if (!categories?.length) return
+    bookmarkCategorySource.value = [...new Set([...bookmarkCategorySource.value, ...categories])]
+  }
 
   async function loadProfile(force = false) {
     if (profileLoaded.value && !force) return
@@ -219,11 +237,37 @@ export const useSiteStore = defineStore('site', () => {
     if (bookmarksLoaded.value && !force) return
     try {
       const remote = await fetchBlogBookmarks()
-      if (Array.isArray(remote)) bookmarks.value = remote
+      if (Array.isArray(remote)) {
+        bookmarks.value = remote
+        rememberBookmarkCategories([...new Set(remote.map((item) => item.category))])
+      }
     } catch {
       // Keep static fallback bookmarks when API is unavailable.
     } finally {
       bookmarksLoaded.value = true
+    }
+  }
+
+  async function loadBookmarkListing(query: BookmarkListQuery = {}) {
+    const seq = ++bookmarkListingSeq
+    bookmarkListingLoading.value = true
+    bookmarkListingError.value = ''
+    const pageIndex = query.pageIndex ?? 1
+    const pageSize = query.pageSize ?? BOOKMARK_PAGE_SIZE
+    try {
+      const page = await fetchBlogBookmarkPage({ ...query, pageIndex, pageSize })
+      if (seq !== bookmarkListingSeq) return
+      rememberBookmarkCategories(page.categories)
+      bookmarkListing.value = page
+      bookmarkListingReady.value = true
+    } catch {
+      if (seq !== bookmarkListingSeq) return
+      const fallback = paginateBookmarks(fallbackProjects, { ...query, pageIndex, pageSize })
+      rememberBookmarkCategories(fallback.categories)
+      bookmarkListing.value = fallback
+      bookmarkListingReady.value = true
+    } finally {
+      if (seq === bookmarkListingSeq) bookmarkListingLoading.value = false
     }
   }
 
@@ -253,12 +297,17 @@ export const useSiteStore = defineStore('site', () => {
     authorAvatarUrl,
     works,
     bookmarks,
+    bookmarkListing,
+    bookmarkListingLoading,
+    bookmarkListingError,
+    bookmarkListingReady,
     blogConfig,
     workCategories,
     bookmarkCategories,
     loadProfile,
     loadWorks,
     loadBookmarks,
+    loadBookmarkListing,
     loadBlogConfig,
   }
 })
